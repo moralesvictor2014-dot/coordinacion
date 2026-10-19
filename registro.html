@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Personal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome para Iconografía -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+<base target="_blank">
+<base target="_blank">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <a href="main.html" class="bg-emerald-800 p-2.5 rounded-xl text-white shadow-lg shadow-emerald-800/30 hover:bg-emerald-700 transition-colors">
+                    <i class="fa-solid fa-industry text-xl"></i>
+                </a>
+                <div>
+                    <h1 class="font-bold text-lg tracking-wide text-emerald-950">OPC-SYSTEM</h1>
+                    <p class="text-xs text-slate-500">Registro y Control de Operadores</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a href="index.html" class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition-all">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> Home
+                </a>
+                <span id="connection-status" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-600 border border-amber-200">
+                    <i class="fa-solid fa-circle text-[8px] mr-1.5 animate-pulse"></i> Conectando...
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+        <!-- NAVEGACIÓN POR PESTAÑAS -->
+        <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm flex space-x-1">
+            <button id="tab-btn-operadores" onclick="cambiarTab('operadores')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-emerald-800 text-white shadow-lg shadow-emerald-800/25 flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-users"></i><span>Directorio de Operadores</span>
+            </button>
+            <button id="tab-btn-horas" onclick="cambiarTab('horas')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-clock"></i><span>Control de Horas Extras</span>
+            </button>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- PESTAÑA 1: DIRECTORIO DE OPERADORES                          -->
+        <!-- ============================================================ -->
+        <div id="tab-operadores" class="space-y-6">
+
+            <!-- ENCABEZADO Y BOTÓN DE REGISTRO NUEVO -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="text-xl font-bold text-emerald-950">Directorio de Operadores</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Administre, edite o registre nuevos operadores del sistema.</p>
+                </div>
+                <button onclick="abrirModalCrear()" class="bg-emerald-800 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all shadow-lg shadow-emerald-800/25 flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Nuevo Operador</span>
+                </button>
+            </div>
+
+            <!-- PANEL DE TABLA DE OPERADORES -->
+            <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-slate-100 gap-3">
+                    <div class="relative flex-grow max-w-md">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="buscar-operador" oninput="filtrarOperadores()" placeholder="Buscar por nombre, apellido, C.I. o cargo..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all">
+                    </div>
+                    <span id="total-operadores" class="bg-emerald-50 text-emerald-800 text-xs px-3 py-1.5 rounded-xl font-semibold border border-emerald-200 self-start sm:self-auto">Total: 0</span>
+                </div>
+
+                <div class="relative overflow-x-auto rounded-xl border border-slate-200">
+                    <div id="loading-spinner" class="absolute inset-0 bg-white/85 backdrop-blur-sm flex flex-col items-center justify-center z-10 hidden">
+                        <div class="w-10 h-10 border-4 border-emerald-100 border-t-emerald-700 rounded-full animate-spin mb-3"></div>
+                        <span class="text-xs text-slate-500 font-semibold">Cargando operadores...</span>
+                    </div>
+
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-emerald-950/95 border-b border-emerald-950 text-xs font-semibold text-emerald-50/90 uppercase tracking-wider">
+                                <th class="p-4 rounded-tl-xl">Operador</th>
+                                <th class="p-4">Cédula (C.I.)</th>
+                                <th class="p-4">Cargo / Función</th>
+                                <th class="p-4">Teléfono</th>
+                                <th class="p-4 text-right rounded-tr-xl">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-operadores-body" class="divide-y divide-slate-100 text-sm">
+                            <tr>
+                                <td colspan="5" class="p-8 text-center text-slate-400 text-xs">
+                                    Carga de operadores en proceso...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- PESTAÑA 2: CONTROL DE HORAS EXTRAS                             -->
+        <!-- ============================================================ -->
+        <div id="tab-horas" class="space-y-6 hidden">
+
+            <!-- ENCABEZADO Y BOTÓN DE NUEVO REGISTRO -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="text-xl font-bold text-emerald-950 flex items-center gap-2">
+                        <i class="fa-solid fa-clock text-emerald-700"></i> Control de Horas Extras
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Registre jornadas extraordinarias y confirme los pagos para reiniciar el acumulado del trabajador.</p>
+                </div>
+                <button onclick="abrirModalHoras()" class="bg-emerald-800 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all shadow-lg shadow-emerald-800/25 flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Nuevo Registro</span>
+                </button>
+            </div>
+
+            <!-- RESUMEN DE ACUMULADOS POR TRABAJADOR -->
+            <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                    <h3 class="font-bold text-emerald-950 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-wallet text-emerald-700"></i> Horas Extras Pendientes por Trabajador
+                    </h3>
+                    <span id="total-pendientes-badge" class="bg-amber-50 text-amber-700 text-xs px-3 py-1.5 rounded-xl font-semibold border border-amber-200">0 hrs pendientes</span>
+                </div>
+                <div id="resumen-horas-body" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div class="col-span-full p-8 text-center text-slate-400 text-xs">
+                        No hay horas extras registradas.
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL DE REGISTROS DE HORAS EXTRAS -->
+            <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-slate-100 gap-3">
+                    <div class="relative flex-grow max-w-md">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="buscar-horas" oninput="filtrarHoras()" placeholder="Buscar por trabajador, fecha o jornada..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all">
+                    </div>
+                    <span id="total-registros-horas" class="bg-emerald-50 text-emerald-800 text-xs px-3 py-1.5 rounded-xl font-semibold border border-emerald-200 self-start sm:self-auto">Total: 0</span>
+                </div>
+
+                <div class="relative overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-emerald-950/95 border-b border-emerald-950 text-xs font-semibold text-emerald-50/90 uppercase tracking-wider">
+                                <th class="p-4 rounded-tl-xl">Trabajador</th>
+                                <th class="p-4">Fecha</th>
+                                <th class="p-4">Jornada</th>
+                                <th class="p-4 text-center">Minutos</th>
+                                <th class="p-4 text-center">Total Acumulado</th>
+                                <th class="p-4">Observaciones</th>
+                                <th class="p-4 text-right rounded-tr-xl">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-horas-body" class="divide-y divide-slate-100 text-sm">
+                            <tr>
+                                <td colspan="7" class="p-8 text-center text-slate-400 text-xs">
+                                    No hay registros de horas extras.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- MODAL DE CREACIÓN Y EDICIÓN DE OPERADOR -->
+    <div id="modal-operador" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden transform transition-all">
+            <div class="bg-emerald-950 px-6 py-4 flex items-center justify-between text-white">
+                <h3 id="modal-titulo" class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-user-gear text-emerald-400"></i> Registrar Operador
+                </h3>
+                <button onclick="cerrarModal()" class="text-emerald-300 hover:text-white text-lg transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="form-operador" class="p-6 space-y-4">
+                <input type="hidden" id="op-id">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Nombre</label>
+                        <input type="text" id="op-nombre" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all" placeholder="Ej. Carlos">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Apellido</label>
+                        <input type="text" id="op-apellido" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all" placeholder="Ej. Mendoza">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Cédula de Identidad (C.I.)</label>
+                    <input type="text" id="op-ci" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all" placeholder="Ej. V-25412635">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Cargo</label>
+                    <input type="text" id="op-cargo" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all" placeholder="Ej. Téc. Instrumentación">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Teléfono</label>
+                    <input type="tel" id="op-telefono" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all" placeholder="Ej. 0414-1234567">
+                </div>
+
+                <div class="flex items-center space-x-3 pt-3">
+                    <button type="button" onclick="cerrarModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl text-sm transition-all border border-slate-200">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="w-1/2 bg-emerald-800 hover:bg-emerald-700 active:bg-emerald-900 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all shadow-lg shadow-emerald-800/25 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span id="btn-submit-text">Guardar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE REGISTRO DE HORAS EXTRAS -->
+    <div id="modal-horas" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden transform transition-all">
+            <div class="bg-emerald-950 px-6 py-4 flex items-center justify-between text-white">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-clock text-emerald-400"></i> Registrar Horas Extras
+                </h3>
+                <button onclick="cerrarModalHoras()" class="text-emerald-300 hover:text-white text-lg transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="form-horas" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Trabajador</label>
+                    <select id="hx-operador" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all">
+                        <option value="" disabled selected>Seleccione un operador...</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Fecha</label>
+                        <input type="date" id="hx-fecha" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Jornada</label>
+                        <select id="hx-jornada" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all">
+                            <option value="Diurna" selected>Diurna</option>
+                            <option value="Nocturna">Nocturna</option>
+                            <option value="Festiva">Festiva</option>
+                            <option value="Fin de Semana">Fin de Semana</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Minutos de Sobretiempo</label>
+                    <input type="number" id="hx-minutos" required min="1" step="1" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all" placeholder="Ej. 45">
+                    <p class="text-[10px] text-slate-400 mt-1"><i class="fa-solid fa-circle-info mr-1"></i>Ingrese los minutos de sobretiempo. El total se suma automáticamente.</p>
+                </div>
+
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-emerald-900 uppercase tracking-wide">Total acumulado con este registro</span>
+                    <span id="hx-total-preview" class="font-extrabold text-emerald-800 text-sm">—</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide">Observaciones</label>
+                    <textarea id="hx-observaciones" rows="3" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all resize-none" placeholder="Ej. Cubrió turno de compañero, mantenimiento programado..."></textarea>
+                </div>
+
+                <div class="flex items-center space-x-3 pt-3">
+                    <button type="button" onclick="cerrarModalHoras()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl text-sm transition-all border border-slate-200">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="w-1/2 bg-emerald-800 hover:bg-emerald-700 active:bg-emerald-900 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all shadow-lg shadow-emerald-800/25 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Guardar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- MODAL DE DETALLE DE REGISTRO DE HORAS EXTRAS -->
+    <div id="modal-detalle-horas" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden transform transition-all">
+            <div class="bg-emerald-950 px-6 py-4 flex items-center justify-between text-white">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-eye text-emerald-400"></i> Detalle del Registro
+                </h3>
+                <button onclick="cerrarModalDetalle()" class="text-emerald-300 hover:text-white text-lg transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-center space-x-3 bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                    <div class="bg-emerald-800 text-white p-2.5 rounded-xl shadow-md shadow-emerald-800/20">
+                        <i class="fa-solid fa-user-clock"></i>
+                    </div>
+                    <div>
+                        <p id="det-nombre" class="font-bold text-emerald-950 text-sm">—</p>
+                        <p id="det-cargo" class="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">—</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <p class="text-[10px] text-slate-500 font-semibold uppercase tracking-wide mb-1">Fecha</p>
+                        <p id="det-fecha" class="font-semibold text-slate-800 text-sm">—</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <p class="text-[10px] text-slate-500 font-semibold uppercase tracking-wide mb-1">Jornada</p>
+                        <p id="det-jornada" class="font-semibold text-slate-800 text-sm">—</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <p class="text-[10px] text-slate-500 font-semibold uppercase tracking-wide mb-1">Minutos de Sobretiempo</p>
+                        <p id="det-minutos" class="font-semibold text-emerald-800 text-sm">—</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <p class="text-[10px] text-slate-500 font-semibold uppercase tracking-wide mb-1">Total Acumulado</p>
+                        <p id="det-acumulado" class="font-semibold text-emerald-800 text-sm">—</p>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-[10px] text-slate-500 font-semibold uppercase tracking-wide mb-1.5">Observaciones</p>
+                    <div id="det-observaciones" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-700 min-h-[80px] whitespace-pre-wrap">—</div>
+                </div>
+                <button onclick="cerrarModalDetalle()" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all shadow-lg shadow-emerald-800/25">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIONES TOAST -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <script>
+        const DB_URL = "https://ropc-70fcc-default-rtdb.firebaseio.com/actividades_operaciones";
+        let operadoresData = {};
+        let horasData = {};
+        let todasLasHoras = [];
+
+        const tablaBody = document.getElementById('tabla-operadores-body');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const connectionStatus = document.getElementById('connection-status');
+        const totalOperadoresBadge = document.getElementById('total-operadores');
+        const modalOperador = document.getElementById('modal-operador');
+        const formOperador = document.getElementById('form-operador');
+        const modalHoras = document.getElementById('modal-horas');
+        const formHoras = document.getElementById('form-horas');
+        const tablaHorasBody = document.getElementById('tabla-horas-body');
+        const resumenHorasBody = document.getElementById('resumen-horas-body');
+
+        // ==================== UTILIDADES ====================
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bgClass = type === 'success' ? 'bg-emerald-700 text-white' : (type === 'error' ? 'bg-rose-600 text-white' : 'bg-emerald-900 text-white');
+            let icon = type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info');
+
+            toast.className = `pointer-events-auto flex items-center space-x-2 px-4 py-3 rounded-xl shadow-2xl text-sm font-medium transform translate-y-2 opacity-0 transition-all duration-300 ${bgClass}`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) loadingSpinner.classList.remove('hidden');
+            else loadingSpinner.classList.add('hidden');
+        }
+
+        function updateConnectionBadge(status, text) {
+            if (status === 'online') {
+                connectionStatus.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+                connectionStatus.innerHTML = `<i class="fa-solid fa-circle text-[8px] mr-1.5 text-emerald-500"></i> ${text}`;
+            } else {
+                connectionStatus.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200";
+                connectionStatus.innerHTML = `<i class="fa-solid fa-circle text-[8px] mr-1.5 text-rose-500"></i> ${text}`;
+            }
+        }
+
+        function formatearFecha(fechaStr) {
+            if (!fechaStr) return '-';
+            const [anio, mes, dia] = fechaStr.split('-');
+            return `${dia}/${mes}/${anio}`;
+        }
+
+        function formatMinutos(minutos) {
+            const m = parseInt(minutos) || 0;
+            const horas = Math.floor(m / 60);
+            const mins = m % 60;
+            if (horas === 0) return `${mins} min`;
+            return `${horas}h ${mins}min`;
+        }
+
+        function nombreOperador(opId) {
+            const op = operadoresData[opId];
+            return op ? `${op.nombre} ${op.apellido}` : 'Operador eliminado';
+        }
+
+        // ==================== PESTAÑAS ====================
+
+        function cambiarTab(tab) {
+            const tabOperadores = document.getElementById('tab-operadores');
+            const tabHoras = document.getElementById('tab-horas');
+            const btnOperadores = document.getElementById('tab-btn-operadores');
+            const btnHoras = document.getElementById('tab-btn-horas');
+
+            if (tab === 'operadores') {
+                tabOperadores.classList.remove('hidden');
+                tabHoras.classList.add('hidden');
+                btnOperadores.className = "flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-emerald-800 text-white shadow-lg shadow-emerald-800/25 flex items-center justify-center space-x-2";
+                btnHoras.className = "flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center space-x-2";
+            } else {
+                tabOperadores.classList.add('hidden');
+                tabHoras.classList.remove('hidden');
+                btnHoras.className = "flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-emerald-800 text-white shadow-lg shadow-emerald-800/25 flex items-center justify-center space-x-2";
+                btnOperadores.className = "flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center space-x-2";
+            }
+        }
+
+        // ==================== OPERADORES ====================
+
+        async function fetchOperadores() {
+            setLoading(true);
+            try {
+                const response = await fetch(`${DB_URL}/operadores.json`);
+                if (!response.ok) throw new Error("Error al obtener operadores.");
+                const data = await response.json();
+
+                operadoresData = data ? data : {};
+                updateConnectionBadge('online', 'Online');
+                renderOperadoresTable(operadoresData);
+                renderSelectOperadores();
+            } catch (error) {
+                console.error(error);
+                updateConnectionBadge('offline', 'Error de Conexión');
+                showToast("No se pudo conectar con Firebase.", "error");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function renderOperadoresTable(data) {
+            tablaBody.innerHTML = '';
+            const keys = Object.keys(data);
+            totalOperadoresBadge.textContent = `Total: ${keys.length}`;
+
+            if (keys.length === 0) {
+                tablaBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="p-8 text-center text-slate-400 text-xs">
+                            No hay operadores registrados en el sistema.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            keys.forEach(id => {
+                const op = data[id];
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-emerald-50/30 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-4 font-semibold text-emerald-950">
+                        <i class="fa-solid fa-user text-xs text-emerald-700 mr-2"></i>${op.nombre} ${op.apellido}
+                    </td>
+                    <td class="p-4 text-slate-600 text-xs">${op.cedula || 'Sin registrar'}</td>
+                    <td class="p-4 text-slate-700 font-medium">${op.cargo}</td>
+                    <td class="p-4 text-slate-600 text-xs">${op.telefono}</td>
+                    <td class="p-4 text-right space-x-1.5 whitespace-nowrap">
+                        <button onclick="abrirModalEditar('${id}')" class="bg-emerald-700 hover:bg-emerald-600 text-white p-2 rounded-lg text-xs transition-colors shadow-sm shadow-emerald-700/20" title="Editar Operador">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="eliminarOperador('${id}', '${op.nombre} ${op.apellido}')" class="bg-white hover:bg-rose-50 text-rose-600 p-2 rounded-lg text-xs transition-colors border border-rose-200" title="Eliminar Operador">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tablaBody.appendChild(tr);
+            });
+        }
+
+        function filtrarOperadores() {
+            const query = document.getElementById('buscar-operador').value.toLowerCase();
+            const filtrados = {};
+
+            Object.keys(operadoresData).forEach(id => {
+                const op = operadoresData[id];
+                const matchNombre = `${op.nombre} ${op.apellido}`.toLowerCase().includes(query);
+                const matchCedula = (op.cedula || '').toLowerCase().includes(query);
+                const matchCargo = op.cargo.toLowerCase().includes(query);
+
+                if (matchNombre || matchCedula || matchCargo) {
+                    filtrados[id] = op;
+                }
+            });
+
+            renderOperadoresTable(filtrados);
+        }
+
+        function abrirModalCrear() {
+            formOperador.reset();
+            document.getElementById('op-id').value = '';
+            document.getElementById('modal-titulo').innerHTML = `<i class="fa-solid fa-user-plus text-emerald-400"></i> Registrar Operador`;
+            document.getElementById('btn-submit-text').textContent = "Guardar";
+            modalOperador.classList.remove('hidden');
+        }
+
+        function abrirModalEditar(id) {
+            const op = operadoresData[id];
+            if (!op) return;
+
+            document.getElementById('op-id').value = id;
+            document.getElementById('op-nombre').value = op.nombre || '';
+            document.getElementById('op-apellido').value = op.apellido || '';
+            document.getElementById('op-ci').value = op.cedula || '';
+            document.getElementById('op-cargo').value = op.cargo || '';
+            document.getElementById('op-telefono').value = op.telefono || '';
+
+            document.getElementById('modal-titulo').innerHTML = `<i class="fa-solid fa-user-pen text-emerald-400"></i> Modificar Operador`;
+            document.getElementById('btn-submit-text').textContent = "Actualizar";
+            modalOperador.classList.remove('hidden');
+        }
+
+        function cerrarModal() {
+            modalOperador.classList.add('hidden');
+        }
+
+        formOperador.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('op-id').value;
+            const operador = {
+                nombre: document.getElementById('op-nombre').value.trim(),
+                apellido: document.getElementById('op-apellido').value.trim(),
+                cedula: document.getElementById('op-ci').value.trim(),
+                cargo: document.getElementById('op-cargo').value.trim(),
+                telefono: document.getElementById('op-telefono').value.trim()
+            };
+
+            setLoading(true);
+            cerrarModal();
+
+            try {
+                let url = `${DB_URL}/operadores.json`;
+                let method = 'POST';
+
+                if (id) {
+                    url = `${DB_URL}/operadores/${id}.json`;
+                    method = 'PUT';
+                }
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(operador)
+                });
+
+                if (!response.ok) throw new Error("Error al procesar la solicitud.");
+
+                showToast(id ? "Operador actualizado correctamente." : "Operador creado exitosamente.", "success");
+                await fetchOperadores();
+            } catch (error) {
+                console.error(error);
+                showToast("Ocurrió un error al guardar los datos.", "error");
+                setLoading(false);
+            }
+        });
+
+        async function eliminarOperador(id, nombre) {
+            if (!confirm(`¿Está seguro de eliminar al operador "${nombre}"?\nEsta acción no se puede deshacer.`)) return;
+
+            setLoading(true);
+            try {
+                const response = await fetch(`${DB_URL}/operadores/${id}.json`, { method: 'DELETE' });
+                if (!response.ok) throw new Error("Error al eliminar.");
+
+                showToast(`Operador ${nombre} eliminado.`, "info");
+                await fetchOperadores();
+            } catch (error) {
+                console.error(error);
+                showToast("Error al eliminar el operador.", "error");
+                setLoading(false);
+            }
+        }
+
+        // ==================== HORAS EXTRAS ====================
+
+        function renderSelectOperadores() {
+            const select = document.getElementById('hx-operador');
+            select.innerHTML = '<option value="" disabled selected>Seleccione un operador...</option>';
+            Object.keys(operadoresData).forEach(id => {
+                const op = operadoresData[id];
+                const option = document.createElement('option');
+                option.value = id;
+                option.textContent = `${op.nombre} ${op.apellido} — ${op.cedula || 'S/C'}`;
+                select.appendChild(option);
+            });
+        }
+
+        async function fetchHorasExtras() {
+            try {
+                const response = await fetch(`${DB_URL}/horas_extras.json`);
+                if (!response.ok) throw new Error("Error al obtener horas extras.");
+                const data = await response.json();
+                horasData = data ? data : {};
+                procesarHoras();
+            } catch (error) {
+                console.error(error);
+                showToast("No se pudieron cargar las horas extras.", "error");
+            }
+        }
+
+        function procesarHoras() {
+            todasLasHoras = [];
+            let totalGeneral = 0;
+
+            Object.keys(horasData).forEach(opId => {
+                const registros = horasData[opId]?.registros || {};
+                Object.keys(registros).forEach(regId => {
+                    const r = registros[regId];
+                    todasLasHoras.push({
+                        regId,
+                        opId,
+                        nombre: nombreOperador(opId),
+                        fecha: r.fecha,
+                        jornada: r.jornada,
+                        minutos: parseInt(r.minutos) || 0,
+                        observaciones: r.observaciones || '-'
+                    });
+                });
+                totalGeneral += parseInt(horasData[opId]?.acumulado) || 0;
+            });
+
+            // Ordenar por fecha descendente
+            todasLasHoras.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+
+            document.getElementById('total-pendientes-badge').textContent = `${formatMinutos(totalGeneral)} pendientes`;
+
+            renderTablaHoras(todasLasHoras);
+            renderResumenHoras();
+        }
+
+        function renderTablaHoras(registros) {
+            tablaHorasBody.innerHTML = '';
+            document.getElementById('total-registros-horas').textContent = `Total: ${registros.length}`;
+
+            if (registros.length === 0) {
+                tablaHorasBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="p-8 text-center text-slate-400 text-xs">
+                            No hay registros de horas extras.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            registros.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-emerald-50/30 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-4 font-semibold text-emerald-950">
+                        <i class="fa-solid fa-user-clock text-xs text-emerald-700 mr-2"></i>${r.nombre}
+                    </td>
+                    <td class="p-4 text-slate-600 text-xs whitespace-nowrap">
+                        <i class="fa-solid fa-calendar-day text-emerald-700 mr-1"></i>${formatearFecha(r.fecha)}
+                    </td>
+                    <td class="p-4">
+                        <span class="bg-slate-100 text-slate-700 text-xs px-2.5 py-1 rounded-lg font-semibold border border-slate-200">${r.jornada}</span>
+                    </td>
+                    <td class="p-4 text-center font-bold text-emerald-800">${r.minutos} min</td>
+                    <td class="p-4 text-center font-semibold text-emerald-700">${formatMinutos(parseInt(horasData[r.opId]?.acumulado) || 0)}</td>
+                    <td class="p-4 text-slate-600 text-xs max-w-[220px] truncate" title="${r.observaciones}">${r.observaciones}</td>
+                    <td class="p-4 text-right space-x-1.5 whitespace-nowrap">
+                        <button onclick="verDetalleHoras('${r.opId}', '${r.regId}')" class="bg-white hover:bg-emerald-50 text-emerald-700 p-2 rounded-lg text-xs transition-colors border border-emerald-200" title="Ver Detalle del Registro">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                        <button onclick="eliminarRegistroHoras('${r.opId}', '${r.regId}')" class="bg-white hover:bg-rose-50 text-rose-600 p-2 rounded-lg text-xs transition-colors border border-rose-200" title="Eliminar Registro">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tablaHorasBody.appendChild(tr);
+            });
+        }
+
+        function renderResumenHoras() {
+            const keys = Object.keys(horasData);
+            resumenHorasBody.innerHTML = '';
+
+            if (keys.length === 0) {
+                resumenHorasBody.innerHTML = `
+                    <div class="col-span-full p-8 text-center text-slate-400 text-xs">
+                        No hay horas extras registradas.
+                    </div>
+                `;
+                return;
+            }
+
+            keys.forEach(opId => {
+                const info = horasData[opId];
+                const acumulado = parseInt(info?.acumulado) || 0;
+                if (acumulado === 0 && !(info?.registros && Object.keys(info.registros).length > 0)) return;
+
+                const card = document.createElement('div');
+                card.className = "bg-gradient-to-br from-emerald-50 to-white border border-emerald-200 rounded-2xl p-4 flex flex-col space-y-3 shadow-sm";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="bg-emerald-800 text-white p-2 rounded-xl shadow-md shadow-emerald-800/20">
+                                <i class="fa-solid fa-user text-sm"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-emerald-950 text-sm">${nombreOperador(opId)}</p>
+                                <p class="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">${operadoresData[opId]?.cargo || ''}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Pendiente</p>
+                            <p class="font-extrabold text-emerald-800 text-lg leading-tight">${formatMinutos(acumulado)}</p>
+                        </div>
+                    </div>
+                    <button onclick="confirmarPagoHoras('${opId}')" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-semibold py-2 px-3 rounded-xl text-xs transition-all shadow-md shadow-emerald-800/20 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                        <span>Confirmar Pago — Reiniciar a Cero</span>
+                    </button>
+                `;
+                resumenHorasBody.appendChild(card);
+            });
+
+            if (resumenHorasBody.children.length === 0) {
+                resumenHorasBody.innerHTML = `
+                    <div class="col-span-full p-8 text-center text-slate-400 text-xs">
+                        No hay horas extras registradas.
+                    </div>
+                `;
+            }
+        }
+
+        function filtrarHoras() {
+            const query = document.getElementById('buscar-horas').value.toLowerCase();
+            const filtrados = todasLasHoras.filter(r =>
+                r.nombre.toLowerCase().includes(query) ||
+                (r.fecha || '').includes(query) ||
+                (r.jornada || '').toLowerCase().includes(query)
+            );
+            renderTablaHoras(filtrados);
+        }
+
+        function actualizarPreviewTotal() {
+            const opId = document.getElementById('hx-operador').value;
+            const minutos = parseInt(document.getElementById('hx-minutos').value) || 0;
+            const preview = document.getElementById('hx-total-preview');
+            if (!opId) {
+                preview.textContent = 'Seleccione un trabajador';
+                return;
+            }
+            const acumuladoActual = parseInt(horasData[opId]?.acumulado) || 0;
+            preview.textContent = formatMinutos(acumuladoActual + minutos);
+        }
+
+        function abrirModalHoras() {
+            if (Object.keys(operadoresData).length === 0) {
+                showToast("Registre al menos un operador primero.", "error");
+                return;
+            }
+            formHoras.reset();
+            document.getElementById('hx-fecha').valueAsDate = new Date();
+            document.getElementById('hx-total-preview').textContent = 'Seleccione un trabajador';
+            modalHoras.classList.remove('hidden');
+        }
+
+        document.getElementById('hx-operador').addEventListener('change', actualizarPreviewTotal);
+        document.getElementById('hx-minutos').addEventListener('input', actualizarPreviewTotal);
+
+        function cerrarModalHoras() {
+            modalHoras.classList.add('hidden');
+        }
+
+        formHoras.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const opId = document.getElementById('hx-operador').value;
+            const registro = {
+                fecha: document.getElementById('hx-fecha').value,
+                jornada: document.getElementById('hx-jornada').value,
+                minutos: parseInt(document.getElementById('hx-minutos').value),
+                observaciones: document.getElementById('hx-observaciones').value.trim()
+            };
+
+            setLoading(true);
+            cerrarModalHoras();
+
+            try {
+                // 1. Guardar el registro individual
+                const respRegistro = await fetch(`${DB_URL}/horas_extras/${opId}/registros.json`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(registro)
+                });
+                if (!respRegistro.ok) throw new Error("Error al guardar el registro.");
+
+                // 2. Actualizar acumulado del trabajador
+                const acumuladoActual = parseInt(horasData[opId]?.acumulado) || 0;
+                const nuevoAcumulado = acumuladoActual + registro.minutos;
+
+                const respAcumulado = await fetch(`${DB_URL}/horas_extras/${opId}/acumulado.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(nuevoAcumulado)
+                });
+                if (!respAcumulado.ok) throw new Error("Error al actualizar acumulado.");
+
+                showToast(`Sobretiempo registrado. Total acumulado: ${formatMinutos(nuevoAcumulado)}.`, "success");
+                await fetchHorasExtras();
+            } catch (error) {
+                console.error(error);
+                showToast("Error al guardar las horas extras.", "error");
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        async function eliminarRegistroHoras(opId, regId) {
+            if (!confirm("¿Está seguro de eliminar este registro de horas extras?\nLos minutos se descontarán del total acumulado del trabajador.")) return;
+
+            setLoading(true);
+            try {
+                // 1. Obtener los minutos del registro ANTES de eliminarlo
+                const registro = horasData[opId]?.registros?.[regId];
+                if (!registro) {
+                    throw new Error("No se encontró el registro en los datos locales. Recargue la página e inténtelo de nuevo.");
+                }
+                const minutosARestar = parseInt(registro.minutos) || 0;
+
+                // 2. Eliminar el registro individual
+                const resp = await fetch(`${DB_URL}/horas_extras/${opId}/registros/${regId}.json`, { method: 'DELETE' });
+                if (!resp.ok) throw new Error("Error al eliminar el registro.");
+
+                // 3. Descontar los minutos del total acumulado del trabajador
+                const acumuladoActual = parseInt(horasData[opId]?.acumulado) || 0;
+                const nuevoAcumulado = Math.max(0, acumuladoActual - minutosARestar);
+
+                const respAcum = await fetch(`${DB_URL}/horas_extras/${opId}/acumulado.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(nuevoAcumulado)
+                });
+                if (!respAcum.ok) throw new Error("El registro se eliminó, pero falló la actualización del acumulado.");
+
+                showToast(`Registro eliminado. Total actualizado: ${formatMinutos(nuevoAcumulado)}.`, "info");
+                await fetchHorasExtras();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || "Error al eliminar el registro.", "error");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function verDetalleHoras(opId, regId) {
+            const registro = horasData[opId]?.registros?.[regId];
+            if (!registro) {
+                showToast("No se encontró el registro.", "error");
+                return;
+            }
+            const op = operadoresData[opId];
+            document.getElementById('det-nombre').textContent = op ? `${op.nombre} ${op.apellido}` : 'Operador eliminado';
+            document.getElementById('det-cargo').textContent = op?.cargo || '';
+            document.getElementById('det-fecha').textContent = formatearFecha(registro.fecha);
+            document.getElementById('det-jornada').textContent = registro.jornada || '-';
+            document.getElementById('det-minutos').textContent = `${parseInt(registro.minutos) || 0} min`;
+            document.getElementById('det-acumulado').textContent = formatMinutos(parseInt(horasData[opId]?.acumulado) || 0);
+            document.getElementById('det-observaciones').textContent = registro.observaciones?.trim() || 'Sin observaciones registradas.';
+            document.getElementById('modal-detalle-horas').classList.remove('hidden');
+        }
+
+        function cerrarModalDetalle() {
+            document.getElementById('modal-detalle-horas').classList.add('hidden');
+        }
+
+        async function confirmarPagoHoras(opId) {
+            const nombre = nombreOperador(opId);
+            const acumulado = parseInt(horasData[opId]?.acumulado) || 0;
+
+            if (!confirm(`¿Confirma que se realizó el pago de ${formatMinutos(acumulado)} de sobretiempo a "${nombre}"?\n\nAl confirmar, el registro de este trabajador se reiniciará a CERO (0).`)) return;
+
+            setLoading(true);
+            try {
+                // Eliminar todo el nodo del trabajador → registro reiniciado a cero
+                const resp = await fetch(`${DB_URL}/horas_extras/${opId}.json`, { method: 'DELETE' });
+                if (!resp.ok) throw new Error("Error al confirmar el pago.");
+
+                showToast(`Pago confirmado. Registro de ${nombre} reiniciado a cero.`, "success");
+                await fetchHorasExtras();
+            } catch (error) {
+                console.error(error);
+                showToast("Error al confirmar el pago.", "error");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // ==================== INICIALIZACIÓN ====================
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            await fetchOperadores();
+            await fetchHorasExtras();
+        });
+    </script>
+</body>
+</html>

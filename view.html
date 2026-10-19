@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPC-Visor Global de Actividades</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome para Iconografía -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+
+    /* ================== RESPONSIVE ================== */
+    * { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body { overflow-x: hidden; }
+
+    header, main { max-width: 100vw; }
+
+    .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+
+    #input-buscar { min-width: 0; }
+
+    /* Tablets (hasta 1024px) */
+    @media (max-width: 1024px) {
+        th, td { padding-left: 0.85rem !important; padding-right: 0.85rem !important; }
+        th { font-size: 10px !important; }
+        td { font-size: 12px !important; }
+    }
+
+    /* Móviles grandes (hasta 768px) */
+    @media (max-width: 768px) {
+        main { padding-top: 1rem !important; padding-bottom: 1rem !important; }
+        section { border-radius: 1rem !important; }
+        header h1 { font-size: 15px !important; }
+        header p { font-size: 10px !important; }
+        .btn-filtro { white-space: nowrap; }
+    }
+
+    /* Móviles pequeños (hasta 640px) */
+    @media (max-width: 640px) {
+        header > div { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+        header .max-w-7xl { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+        h2 { font-size: 14px !important; }
+        p.text-xs.ml-11 { margin-left: 0 !important; margin-top: 0.25rem !important; }
+        #btn-refresh-text { display: none; }
+
+        /* Transformar la tabla en tarjetas apiladas */
+        table, thead, tbody, tr, th, td { display: block; }
+        thead { position: absolute; left: -9999px; top: -9999px; }
+
+        table { border: none !important; border-radius: 0 !important; overflow: visible !important; }
+        tbody#tabla-view-body { border: none !important; }
+
+        tbody#tabla-view-body > tr {
+            background: #fff;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 0.9rem;
+            margin: 0.75rem;
+            padding: 0.75rem;
+            box-shadow: 0 1px 3px rgba(15, 46, 34, 0.06);
+            overflow: hidden;
+        }
+        tbody#tabla-view-body > tr:hover { background: #f8fafc; }
+
+        tbody#tabla-view-body td {
+            padding: 0.35rem 0.25rem !important;
+            border: none !important;
+            text-align: left !important;
+            min-width: 0 !important;
+            white-space: normal !important;
+        }
+
+        /* Etiquetas tipo card antes del contenido */
+        tbody#tabla-view-body td::before {
+            content: attr(data-label);
+            display: block;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #059669;
+            margin-bottom: 4px;
+        }
+        tbody#tabla-view-body td:first-child::before { content: "Operador(es)"; }
+        tbody#tabla-view-body td:nth-child(2)::before { content: "Actividad"; }
+        tbody#tabla-view-body td:nth-child(3)::before { content: "Prioridad"; }
+        tbody#tabla-view-body td:nth-child(4)::before { content: "Fases"; }
+        tbody#tabla-view-body td:nth-child(5)::before { content: "Progreso"; }
+
+        #total-registros { font-size: 10px; }
+    }
+
+    /* Pantallas muy pequeñas (hasta 380px) */
+    @media (max-width: 380px) {
+        header .max-w-7xl { height: auto !important; padding-top: 0.5rem; padding-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem; }
+        header > div > div:last-child { width: 100%; justify-content: space-between; }
+    }
+    </style>
+<base target="_blank">
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="bg-emerald-950 text-white border-b border-emerald-900 sticky top-0 z-30 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-800 p-2.5 rounded-xl text-white shadow-lg shadow-emerald-800/30">
+                    <i class="fa-solid fa-desktop text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-wide text-white">OPC-SYSTEM</h1>
+                    <p class="text-xs text-emerald-300">Monitoreo Global de Operaciones</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button onclick="fetchFirebaseData()" class="bg-emerald-800 hover:bg-emerald-700 text-xs px-3 py-1.5 rounded-lg border border-emerald-700 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
+                    <i class="fa-solid fa-rotate text-[10px]"></i> Actualizar
+                </button>
+                <span id="connection-status" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-900/80 text-emerald-200 border border-emerald-700">
+                    <i class="fa-solid fa-circle text-[8px] mr-1.5 text-emerald-400 animate-pulse"></i> Conectando...
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+        <!-- BARRA DE FILTROS Y BÚSQUEDA -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="relative flex-grow max-w-md">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                </span>
+                <input type="text" id="input-buscar" oninput="filtrarTabla()" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition-all" placeholder="Buscar por tarea, operador o teléfono...">
+            </div>
+
+            <div class="flex items-center space-x-2 overflow-x-auto pb-1 md:pb-0">
+                <span class="text-xs font-semibold text-slate-500 whitespace-nowrap mr-1">Filtrar:</span>
+                <button onclick="establecerFiltro('todos')" id="btn-filtro-todos" class="btn-filtro bg-emerald-800 text-white text-xs px-3.5 py-1.5 rounded-xl font-medium transition-colors">Todos</button>
+                <button onclick="establecerFiltro('progreso')" id="btn-filtro-progreso" class="btn-filtro bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs px-3.5 py-1.5 rounded-xl font-medium transition-colors">En Progreso</button>
+                <button onclick="establecerFiltro('completadas')" id="btn-filtro-completadas" class="btn-filtro bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs px-3.5 py-1.5 rounded-xl font-medium transition-colors">Completadas (100%)</button>
+            </div>
+        </section>
+
+        <!-- PANEL DE MONITOREO Y TABLA DETALLADA -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col min-h-[500px]">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 mb-5 border-b border-slate-100 gap-3">
+                <div>
+                    <h2 class="font-semibold text-base text-emerald-950 flex items-center">
+                        <span class="bg-emerald-800 text-white w-8 h-8 rounded-lg flex items-center justify-center mr-3 shadow-md shadow-emerald-800/25">
+                            <i class="fa-solid fa-chart-line text-sm"></i>
+                        </span>
+                        Seguimiento Detallado de Operaciones
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1 ml-11">Vista de lectura general con detalles de contacto y avance por etapas</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span id="total-registros" class="bg-emerald-50 text-emerald-800 text-xs px-3 py-1.5 rounded-xl font-semibold border border-emerald-200">Mostrando: 0</span>
+                </div>
+            </div>
+
+            <!-- TABLA / SPINNER -->
+            <div class="relative flex-grow overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                <div id="loading-spinner" class="absolute inset-0 bg-white/85 backdrop-blur-sm flex flex-col items-center justify-center z-10 hidden">
+                    <div class="w-10 h-10 border-4 border-emerald-100 border-t-emerald-700 rounded-full animate-spin mb-3"></div>
+                    <span class="text-xs text-slate-500 font-semibold">Sincronizando visor con Firebase...</span>
+                </div>
+
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-emerald-950/95 border-b border-emerald-950 text-xs font-semibold text-emerald-50/90 uppercase tracking-wider">
+                            <th class="p-4 rounded-tl-xl min-w-[220px]">Operador(es) Asignado(s)</th>
+                            <th class="p-4 min-w-[250px]">Descripción de la Actividad</th>
+                            <th class="p-4 text-center">Prioridad</th>
+                            <th class="p-4 min-w-[200px]">Fases de Progreso</th>
+                            <th class="p-4 text-center rounded-tr-xl min-w-[150px]">Progreso Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-view-body" class="divide-y divide-slate-100 text-sm">
+                        <tr>
+                            <td colspan="5" class="p-8 text-center text-slate-400 text-xs">
+                                Cargando datos del servidor...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const DB_URL = "https://ropc-70fcc-default-rtdb.firebaseio.com/actividades_operaciones";
+
+        // Las 5 fases ordenadas (20% cada una)
+        const ETAPAS_ORDENADAS = [
+            "Fase 1",
+            "Fase 2",
+            "Fase 3",
+            "Fase 4",
+            "Fase 5"
+        ];
+
+        let appData = {
+            operadores: {},
+            actividades: {}
+        };
+
+        let filtroActual = 'todos';
+
+        // Referencias del DOM
+        const tablaBody = document.getElementById('tabla-view-body');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const connectionStatus = document.getElementById('connection-status');
+        const totalRegistrosBadge = document.getElementById('total-registros');
+        const inputBuscar = document.getElementById('input-buscar');
+
+        function setLoading(isLoading) {
+            if (isLoading) loadingSpinner.classList.remove('hidden');
+            else loadingSpinner.classList.add('hidden');
+        }
+
+        function updateConnectionBadge(status, text) {
+            if (status === 'online') {
+                connectionStatus.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-900/80 text-emerald-200 border border-emerald-700";
+                connectionStatus.innerHTML = `<i class="fa-solid fa-circle text-[8px] mr-1.5 text-emerald-400"></i> ${text}`;
+            } else {
+                connectionStatus.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-rose-950/80 text-rose-200 border border-rose-800";
+                connectionStatus.innerHTML = `<i class="fa-solid fa-circle text-[8px] mr-1.5 text-rose-500"></i> ${text}`;
+            }
+        }
+
+        async function fetchFirebaseData() {
+            setLoading(true);
+            try {
+                const response = await fetch(`${DB_URL}.json`);
+                if (!response.ok) throw new Error("Error al consultar Firebase.");
+                const data = await response.json();
+
+                appData = data ? data : { operadores: {}, actividades: {} };
+                if (!appData.operadores) appData.operadores = {};
+                if (!appData.actividades) appData.actividades = {};
+
+                updateConnectionBadge('online', 'Online');
+                renderTablaView();
+            } catch (error) {
+                console.error(error);
+                updateConnectionBadge('offline', 'Error de Conexión');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function establecerFiltro(tipo) {
+            filtroActual = tipo;
+            document.querySelectorAll('.btn-filtro').forEach(btn => {
+                btn.className = "btn-filtro bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs px-3.5 py-1.5 rounded-xl font-medium transition-colors cursor-pointer";
+            });
+            const btnActivo = document.getElementById(`btn-filtro-${tipo}`);
+            if (btnActivo) {
+                btnActivo.className = "btn-filtro bg-emerald-800 text-white text-xs px-3.5 py-1.5 rounded-xl font-medium transition-colors cursor-pointer";
+            }
+            renderTablaView();
+        }
+
+        function filtrarTabla() {
+            renderTablaView();
+        }
+
+        function normalizarTelefono(telefono) {
+            if (!telefono) return null;
+            let digits = telefono.replace(/\D/g, '');
+            if (digits.startsWith('0') && digits.length === 11) {
+                digits = '58' + digits.substring(1);
+            }
+            return digits.length >= 10 ? digits : null;
+        }
+
+        function renderTablaView() {
+            tablaBody.innerHTML = '';
+            const actividades = appData.actividades;
+            const operadores = appData.operadores;
+            const query = inputBuscar.value.trim().toLowerCase();
+
+            let keys = Object.keys(actividades);
+
+            if (query !== '') {
+                keys = keys.filter(id => {
+                    const act = actividades[id];
+                    const descMatch = act.descripcion && act.descripcion.toLowerCase().includes(query);
+
+                    let assignedIds = Array.isArray(act.operadoresIds) ? act.operadoresIds : (act.operadorId ? [act.operadorId] : []);
+                    const opMatch = assignedIds.some(opId => {
+                        const op = operadores[opId];
+                        if (!op) return false;
+                        const nombreCompleto = `${op.nombre} ${op.apellido} ${op.cedula || ''} ${op.telefono || ''}`.toLowerCase();
+                        return nombreCompleto.includes(query);
+                    });
+
+                    return descMatch || opMatch;
+                });
+            }
+
+            if (filtroActual === 'progreso') {
+                keys = keys.filter(id => {
+                    const act = actividades[id];
+                    return (Number(act.progreso) || 0) < (Number(act.meta) || 100);
+                });
+            } else if (filtroActual === 'completadas') {
+                keys = keys.filter(id => {
+                    const act = actividades[id];
+                    return (Number(act.progreso) || 0) >= (Number(act.meta) || 100);
+                });
+            }
+
+            totalRegistrosBadge.textContent = `Mostrando: ${keys.length}`;
+
+            if (keys.length === 0) {
+                tablaBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="p-8 text-center text-slate-400 text-xs">
+                            No se encontraron actividades registradas con los criterios seleccionados.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const prioridadesBadge = {
+                A: '<span class="bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-200">Nivel A (Baja)</span>',
+                B: '<span class="bg-blue-50 text-blue-700 text-xs font-semibold px-2.5 py-1 rounded-lg border border-blue-200">Nivel B (Normal)</span>',
+                C: '<span class="bg-amber-50 text-amber-700 text-xs font-semibold px-2.5 py-1 rounded-lg border border-amber-200">Nivel C (Media)</span>',
+                D: '<span class="bg-orange-50 text-orange-700 text-xs font-semibold px-2.5 py-1 rounded-lg border border-orange-200">Nivel D (Alta)</span>',
+                E: '<span class="bg-rose-50 text-rose-700 text-xs font-semibold px-2.5 py-1 rounded-lg border border-rose-200">Nivel E (Crítica)</span>',
+                S: '<span class="bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow-sm animate-pulse">Nivel S (EMERGENCIA)</span>'
+            };
+
+            keys.forEach(id => {
+                const act = actividades[id];
+                const meta = Number(act.meta) || 100;
+                const progreso = Number(act.progreso) || 0;
+                const porcentaje = Math.min(Math.round((progreso / meta) * 100), 100);
+
+                let assignedIds = Array.isArray(act.operadoresIds) ? act.operadoresIds : (act.operadorId ? [act.operadorId] : []);
+                let operadoresHTML = '';
+
+                if (assignedIds.length > 0) {
+                    operadoresHTML = assignedIds.map(opId => {
+                        const op = operadores[opId];
+                        if (op) {
+                            const numTel = normalizarTelefono(op.telefono);
+                            const telTexto = op.telefono ? op.telefono : 'Sin teléfono';
+                            
+                            return `
+                                <div class="mb-2 last:mb-0 bg-slate-50 border border-slate-200 p-2.5 rounded-xl">
+                                    <div class="font-bold text-slate-800 text-xs flex items-center justify-between">
+                                        <span><i class="fa-solid fa-user text-emerald-700 mr-1.5"></i>${op.nombre} ${op.apellido}</span>
+                                        <span class="text-[10px] text-slate-400 font-normal">C.I.: ${op.cedula || 'N/A'}</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">${op.cargo || 'Operador'}</div>
+                                    <div class="mt-1.5 pt-1.5 border-t border-slate-200/60 flex items-center justify-between text-xs">
+                                        <span class="font-mono text-emerald-900 font-semibold text-[11px]">
+                                            <i class="fa-solid fa-phone text-[10px] text-slate-400 mr-1"></i>${telTexto}
+                                        </span>
+                                        ${numTel ? `
+                                            <a href="https://wa.me/${numTel}" target="_blank" class="inline-flex items-center gap-1 text-[10px] bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold px-2 py-0.5 rounded-md transition-colors">
+                                                <i class="fa-brands fa-whatsapp"></i> Chat
+                                            </a>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            return `<div class="text-xs text-slate-400 italic bg-slate-50 p-2 rounded-lg border border-slate-100 mb-1">Operador No Registrado</div>`;
+                        }
+                    }).join('');
+                } else {
+                    operadoresHTML = `<span class="text-xs text-slate-400 italic">Sin operadores asignados</span>`;
+                }
+
+                // Generar Visualización de las 5 Fases
+                let etapasCompletadas = act.etapasCompletadas || [];
+                if (!Array.isArray(etapasCompletadas) && progreso > 0) {
+                    const fraccion = Math.min(Math.round((progreso / meta) * ETAPAS_ORDENADAS.length), ETAPAS_ORDENADAS.length);
+                    etapasCompletadas = ETAPAS_ORDENADAS.slice(0, fraccion);
+                }
+
+                const etapasHTML = ETAPAS_ORDENADAS.map(etapa => {
+                    const estaLista = etapasCompletadas.includes(etapa);
+                    return `
+                        <div class="inline-flex items-center text-[11px] px-2 py-1 rounded-md border ${estaLista ? 'bg-emerald-50 text-emerald-800 border-emerald-200 font-semibold' : 'bg-slate-50 text-slate-400 border-slate-200'} mr-1 mb-1">
+                            <i class="fa-solid ${estaLista ? 'fa-square-check text-emerald-600' : 'fa-square text-slate-300'} mr-1.5"></i>
+                            ${etapa}
+                        </div>
+                    `;
+                }).join('');
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-4 align-top">
+                        ${operadoresHTML}
+                    </td>
+                    <td class="p-4 align-top">
+                        <div class="font-semibold text-slate-800 text-sm leading-snug">${act.descripcion}</div>
+                        ${(() => {
+                            if (!act.fechaLimite) return '';
+                            const hoy = new Date(); hoy.setHours(0,0,0,0);
+                            const limite = new Date(act.fechaLimite + 'T00:00:00');
+                            const dias = Math.round((limite - hoy) / 86400000);
+                            const completada = porcentaje === 100;
+                            
+                            let clase = 'text-slate-500';
+                            if (completada) clase = 'text-emerald-600 font-semibold';
+                            else if (dias < 0) clase = 'text-rose-600 font-bold';
+                            else if (dias <= 2) clase = 'text-amber-600 font-semibold';
+
+                            const fechaFmt = limite.toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                            return `<div class="mt-2 text-xs ${clase} flex items-center gap-1"><i class="fa-solid fa-calendar-day"></i> Límite: ${fechaFmt}</div>`;
+                        })()}
+                    </td>
+                    <td class="p-4 align-top text-center whitespace-nowrap">
+                        ${prioridadesBadge[act.prioridad] || `<span class="text-xs">${act.prioridad}</span>`}
+                    </td>
+                    <td class="p-4 align-top">
+                        <div class="flex flex-wrap">
+                            ${etapasHTML}
+                        </div>
+                    </td>
+                    <td class="p-4 align-top text-center">
+                        <div class="text-xs font-bold ${porcentaje === 100 ? 'text-emerald-600' : 'text-slate-800'} mb-1">
+                            ${progreso} / ${meta} (${porcentaje}%)
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden border border-slate-200">
+                            <div class="${porcentaje === 100 ? 'bg-emerald-500' : 'bg-emerald-700'} h-2.5 rounded-full transition-all duration-300" style="width: ${porcentaje}%"></div>
+                        </div>
+                        <span class="text-[10px] text-slate-400 mt-1 block font-medium">${porcentaje === 100 ? '¡Culminada!' : 'En Proceso'}</span>
+                    </td>
+                `;
+                tablaBody.appendChild(tr);
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchFirebaseData();
+            setInterval(fetchFirebaseData, 30000);
+        });
+    </script>
+</body>
+</html>
