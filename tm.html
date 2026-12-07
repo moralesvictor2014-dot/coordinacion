@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TM Marine Motors | Reacabados Automotrices, Yamaha Marine y Mecánica General</title>
+    <meta name="description" content="TM Marine Motors (@tmmarinemotors) en Lechería y Barcelona, Anzoátegui. Reacabados profesionales con pintura automotriz de última generación, especialistas exclusivos en motores fuera de borda Yamaha y mecánica automotriz en general.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        // Marfil / blanco cálido - base pastel
+                        cream: {
+                            50: '#FEFDFB',
+                            100: '#FBFAF6',
+                        },
+                        // Azul marino del emblema - tinta principal
+                        ink: {
+                            950: '#0A1E2E',
+                            900: '#0E2A3F',
+                            800: '#17384F',
+                            700: '#1E4460',
+                        },
+                        // Azul TM suavizado a pastel
+                        tmblue: {
+                            100: '#D6ECF8',
+                            200: '#B9DFF0',
+                            300: '#9FD4EC',
+                            400: '#7BC0EE',
+                            500: '#5FA8DE',
+                            600: '#4A92C8',
+                            700: '#3A76A6',
+                        },
+                        // Cristal marino en tonos pastel
+                        tmglass: {
+                            100: '#E0F5F7',
+                            200: '#C8EEF2',
+                            300: '#A8E5EC',
+                            400: '#86D6DF',
+                            500: '#5BBCC7',
+                            600: '#3FA0AB',
+                        },
+                        tmsteel: {
+                            400: '#8FA8B8',
+                            500: '#6E8CA0',
+                            600: '#54748A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-primary: #FBFAF6;
+            --tm-blue: #4A92C8;
+            --tm-blue-bright: #5FA8DE;
+            --tm-glass: #86D6DF;
+            --ink: #0E2A3F;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-primary);
+            color: #0E2A3F;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Textura pastel: halos azul cristal + retícula sutil */
+        .ambient-canvas {
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(155, 212, 236, 0.35), transparent),
+                radial-gradient(circle at 90% 45%, rgba(134, 214, 223, 0.18), transparent 45%),
+                radial-gradient(circle at 8% 80%, rgba(155, 212, 236, 0.14), transparent 40%),
+                linear-gradient(to right, rgba(14, 42, 63, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(14, 42, 63, 0.035) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+        }
+
+        /* Navbar flotante cristal blanco */
+        .floating-nav {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(155, 212, 236, 0.55);
+            box-shadow: 0 18px 45px -18px rgba(74, 146, 200, 0.35);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .floating-nav.scrolled {
+            background: rgba(255, 255, 255, 0.94);
+            border-color: rgba(95, 168, 222, 0.6);
+            box-shadow: 0 16px 40px -14px rgba(74, 146, 200, 0.45);
+        }
+
+        /* Tarjetas blancas con borde pastel luminoso */
+        .glass-card {
+            background: linear-gradient(160deg, #FFFFFF 0%, #F4FAFD 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(155, 212, 236, 0.5);
+            box-shadow: 0 20px 45px -20px rgba(74, 146, 200, 0.35);
+            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(134, 214, 223, 0.65), rgba(255, 255, 255, 0.15) 45%, rgba(155, 212, 236, 0.55));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(134, 214, 223, 0.9);
+            box-shadow: 0 28px 55px -16px rgba(74, 146, 200, 0.45);
+        }
+
+        /* Degradado de titulares: marino profundo -> azul TM pastel */
+        .text-gradient-brand {
+            background: linear-gradient(110deg, #0E2A3F 5%, #2A72A8 45%, #5FA8DE 80%, #5BBCC7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Botón principal pastel con brillo especular */
+        .btn-tm-primary {
+            background: linear-gradient(135deg, #7BC0EE 0%, #5FA8DE 45%, #4A92C8 100%);
+            box-shadow: 0 14px 30px -8px rgba(74, 146, 200, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-tm-primary::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            transform: skewX(-22deg);
+            transition: left 0.65s ease;
+        }
+
+        .btn-tm-primary:hover::after {
+            left: 140%;
+        }
+
+        .btn-tm-primary:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 20px 40px -8px rgba(91, 188, 199, 0.6);
+            filter: brightness(1.05);
+        }
+
+        /* Secciones con fondo fotográfico inmersivo */
+        .bg-banner-section {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bg-banner-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transition: transform 8s ease-out;
+        }
+
+        /* Filtros interactivos en tonos pastel */
+        .filter-pill {
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(155, 212, 236, 0.6);
+            background: rgba(255, 255, 255, 0.85);
+            color: #6E8CA0;
+        }
+
+        .filter-pill:hover {
+            color: #0E2A3F;
+            border-color: rgba(134, 214, 223, 0.9);
+        }
+
+        .filter-pill.active {
+            background: linear-gradient(135deg, rgba(95, 168, 222, 0.25), rgba(134, 214, 223, 0.3));
+            border-color: #5FA8DE;
+            color: #0E2A3F;
+            box-shadow: 0 6px 20px rgba(74, 146, 200, 0.3);
+        }
+
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .card-animate {
+            animation: cardReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Inputs pastel de alto contraste */
+        .modern-input {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(155, 212, 236, 0.65);
+            color: #0E2A3F;
+            transition: all 0.25s ease;
+        }
+
+        .modern-input::placeholder { color: #8FA8B8; }
+
+        .modern-input:focus {
+            outline: none;
+            border-color: #5BBCC7;
+            background: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(95, 168, 222, 0.25);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        ::selection {
+            background: #A8E5EC;
+            color: #0E2A3F;
+        }
+    </style>
+</head>
+<body class="ambient-canvas">
+
+    <!-- ===================================================================== -->
+    <!-- 1. NAVBAR FLOTANTE CON LOGOTIPO OFICIAL EN ÓVALO BLANCO               -->
+    <!-- ===================================================================== -->
+    <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
+        <div id="navbar" class="floating-nav max-w-7xl mx-auto rounded-2xl px-4 sm:px-6 py-2.5">
+            <div class="flex items-center justify-between gap-4">
+
+                <!-- Identidad Oficial -->
+                <a href="#inicio" class="flex items-center gap-3.5 group">
+                    <div class="bg-white rounded-full px-2.5 py-1 border-2 border-ink-900 shadow-lg shadow-tmblue-500/20 group-hover:scale-105 transition-transform shrink-0">
+                        <svg class="w-14 h-9 sm:w-16 sm:h-10" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Oficial TM Marine Motors">
+                            <path d="M54 58V26L92 14L114 34C116 36 114 40 111 40H74L68 48H90C93 48 93 53 90 53H64L59 60L178 24C185 22 190 29 186 36L164 74L42 74V62L54 58Z" fill="#05070B"/>
+                            <text x="131" y="61" fill="#FFFFFF" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="22" letter-spacing="-0.5">TM</text>
+                            <path d="M40 66L62 49H110L138 66H172C178 66 182 70 182 76V92H38V73C38 69 39 67 40 66Z" fill="#05070B"/>
+                            <path d="M44 68L64 53H108L134 68H170C174 68 177 71 177 75V88H43V72C43 70 43.5 69 44 68Z" fill="#4A92C8"/>
+                            <path d="M67 56H89V66H56L67 56Z" fill="#86D6DF"/>
+                            <path d="M93 56H107L125 66H93V56Z" fill="#86D6DF"/>
+                            <rect x="74" y="73" width="11" height="3.5" rx="1.5" fill="#05070B"/>
+                            <rect x="103" y="73" width="11" height="3.5" rx="1.5" fill="#05070B"/>
+                            <rect x="70" y="81" width="52" height="3" rx="1.5" fill="#05070B"/>
+                            <circle cx="66" cy="92" r="15" fill="#05070B"/>
+                            <circle cx="66" cy="92" r="8.5" fill="#8FA8B8"/>
+                            <circle cx="66" cy="92" r="3.5" fill="#05070B"/>
+                            <circle cx="152" cy="92" r="15" fill="#05070B"/>
+                            <circle cx="152" cy="92" r="8.5" fill="#8FA8B8"/>
+                            <circle cx="152" cy="92" r="3.5" fill="#05070B"/>
+                            <text x="110" y="123" text-anchor="middle" fill="#05070B" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700" font-size="15.5" letter-spacing="-0.3">Marine Motors</text>
+                        </svg>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <span class="font-display font-bold text-base sm:text-lg tracking-tight text-ink-900 leading-none">
+                            TM <span class="text-tmblue-600">MARINE</span> MOTORS
+                        </span>
+                        <span class="font-mono text-[10px] tracking-[0.18em] text-tmglass-600 uppercase mt-1">
+                            PINTURA • YAMAHA • MECÁNICA
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Navegación Desktop -->
+                <nav class="hidden lg:flex items-center gap-7">
+                    <a href="#inicio" class="text-sm font-medium text-ink-800 hover:text-tmglass-600 transition-colors">Inicio</a>
+                    <a href="#frentes" class="text-sm font-medium text-ink-800 hover:text-tmglass-600 transition-colors">Especialidades</a>
+                    <a href="#garantia" class="text-sm font-medium text-ink-800 hover:text-tmglass-600 transition-colors">¿Por qué TM?</a>
+                    <a href="#galeria" class="text-sm font-medium text-ink-800 hover:text-tmglass-600 transition-colors">Resultados</a>
+                    <a href="#cotizador" class="text-sm font-medium text-ink-800 hover:text-tmglass-600 transition-colors">Cotizador</a>
+                </nav>
+
+                <!-- CTA Desktop -->
+                <div class="hidden sm:flex items-center gap-3">
+                    <a href="https://www.instagram.com/tmmarinemotors" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-tmblue-100 border border-tmblue-200 hover:border-tmglass-400 text-ink-800 hover:text-ink-900 text-xs font-semibold transition-all shadow-sm">
+                        <svg class="w-4 h-4 text-tmglass-600 fill-current" viewBox="0 0 24 24">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                        <span>@tmmarinemotors</span>
+                    </a>
+                    <a href="#cotizador" class="btn-tm-primary px-4 py-2.5 rounded-xl text-white font-bold text-xs sm:text-sm">
+                        Reservar Cupo
+                    </a>
+                </div>
+
+                <!-- Botón Móvil -->
+                <button id="mobile-menu-btn" type="button" aria-label="Abrir menú"
+                        class="lg:hidden p-2.5 rounded-xl bg-white border border-tmblue-200 text-ink-800 hover:text-ink-950 shadow-sm">
+                    <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Menú Desplegable Móvil -->
+            <div id="mobile-menu" class="hidden lg:hidden mt-3 pt-3 border-t border-tmblue-200 space-y-1.5">
+                <a href="#inicio" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-medium text-ink-800 hover:bg-tmblue-100">Inicio</a>
+                <a href="#frentes" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-medium text-ink-800 hover:bg-tmblue-100">3 Especialidades</a>
+                <a href="#garantia" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-medium text-ink-800 hover:bg-tmblue-100">¿Por qué TM Marine Motors?</a>
+                <a href="#galeria" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-medium text-ink-800 hover:bg-tmblue-100">Resultados en Taller</a>
+                <a href="#cotizador" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-tmblue-500 to-tmblue-600 border border-tmblue-400">Cotizar Ahora</a>
+                <a href="https://www.instagram.com/tmmarinemotors" target="_blank" rel="noopener noreferrer"
+                   class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-tmglass-600 hover:bg-tmblue-100">
+                    Instagram: @tmmarinemotors ↗
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. HERO DE ALTO IMPACTO EN TONOS PASTEL                               -->
+    <!-- ===================================================================== -->
+    <section id="inicio" class="relative min-h-screen flex items-center pt-32 pb-20 overflow-hidden">
+        <!-- Fondo Fotográfico con velo blanco pastel -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=2200&q=85"
+                 onerror="this.onerror=null; this.src='https://placehold.co/1920x1080/F4FAFD/4A92C8?text=TM+Marine+Motors';"
+                 alt="Vehículo de alta gama con acabado espejo y potencia marina Yamaha"
+                 class="w-full h-full object-cover object-center opacity-30 scale-105">
+            <!-- Capas de fusión claras -->
+            <div class="absolute inset-0 bg-gradient-to-r from-cream-50 via-cream-50/92 to-cream-50/55"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-cream-50 via-transparent to-cream-50/85"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_72%_38%,rgba(134,214,223,0.25),transparent_55%)]"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+                <!-- Columna Izquierda: Copywriting (7 cols) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Titular -->
+                    <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-[3.65rem] tracking-tight leading-[1.06] text-ink-900 drop-shadow-sm">
+                        Acabado de Exhibición y <span class="text-gradient-brand">Potencia Yamaha Sin Fallas</span> para tu Vehículo y Embarcación.
+                    </h1>
+
+                    <!-- Propuesta de valor -->
+                    <p class="text-ink-800/80 text-base sm:text-lg max-w-2xl leading-relaxed font-normal">
+                        No arriesgues tu inversión en talleres improvisados. En <strong class="text-ink-900 font-bold">TM Marine Motors</strong> reunimos bajo un mismo estándar de ingeniería: <span class="text-tmglass-600 font-semibold">pintura automotriz de última generación</span>, <span class="text-tmblue-600 font-semibold">servicio exclusivo fuera de borda Yamaha</span> y <span class="text-ink-900 font-semibold">mecánica automotriz de precisión</span>.
+                    </p>
+
+                    <!-- CTAs -->
+                    <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                        <a href="#cotizador" class="btn-tm-primary px-8 py-4 rounded-2xl text-white font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-3">
+                            <span>Cotizar Mi Servicio Ahora</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </a>
+                        <a href="#frentes" class="px-7 py-4 rounded-2xl bg-white/85 hover:bg-tmblue-100 backdrop-blur-md border border-tmblue-200 hover:border-tmglass-400 text-ink-900 font-semibold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-all shadow-sm">
+                            <span>Explorar Especialidades</span>
+                        </a>
+                    </div>
+
+                    <!-- Métricas -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-tmblue-200">
+                        <div class="bg-white/85 backdrop-blur-sm rounded-2xl p-3.5 border border-tmblue-200 shadow-sm">
+                            <span class="font-mono text-[11px] text-tmglass-600 font-bold block">ESTÁNDAR OEM</span>
+                            <p class="font-display font-bold text-lg sm:text-xl text-ink-900 mt-0.5">Brillo Espejo</p>
+                            <p class="text-[11px] text-tmsteel-500">Barniz UHS & Colorimetría</p>
+                        </div>
+                        <div class="bg-white/85 backdrop-blur-sm rounded-2xl p-3.5 border border-tmblue-200 shadow-sm">
+                            <span class="font-mono text-[11px] text-tmblue-600 font-bold block">100% MARINO</span>
+                            <p class="font-display font-bold text-lg sm:text-xl text-ink-900 mt-0.5">Solo Yamaha</p>
+                            <p class="text-[11px] text-tmsteel-500">Escáner YDIS & Overhaul</p>
+                        </div>
+                        <div class="bg-white/85 backdrop-blur-sm rounded-2xl p-3.5 border border-tmblue-200 shadow-sm">
+                            <span class="font-mono text-[11px] text-tmglass-500 font-bold block">MULTIMARCA</span>
+                            <p class="font-display font-bold text-lg sm:text-xl text-ink-900 mt-0.5">Cero Fallas</p>
+                            <p class="text-[11px] text-tmsteel-500">Diagnóstico OBD2 Real</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Tarjetas de Acceso Rápido (5 cols) -->
+                <div class="lg:col-span-5 space-y-4">
+
+                    <!-- Card 01 -->
+                    <div onclick="filterAndScroll('pintura-auto')" class="glass-card rounded-2xl p-4 sm:p-5 cursor-pointer group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-tmglass-400/70 relative">
+                                <img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=400&q=80"
+                                     alt="Pintura Automotriz" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <div class="absolute inset-0 bg-tmblue-400/10"></div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-tmglass-200/70 text-tmglass-600 border border-tmglass-400/50">
+                                        01 • ÚLTIMA GENERACIÓN
+                                    </span>
+                                    <span class="text-tmglass-600 group-hover:translate-x-1 transition-transform text-sm font-bold">→</span>
+                                </div>
+                                <h3 class="font-display font-bold text-base text-ink-900 mt-1.5 group-hover:text-tmglass-600 transition-colors">
+                                    Acabados y Pintura Automotriz
+                                </h3>
+                                <p class="text-xs text-tmsteel-500 mt-0.5 line-clamp-2">
+                                    Colorimetría computarizada, poliuretano UHS y pulitura espejo de fábrica.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 02 -->
+                    <div onclick="filterAndScroll('yamaha-marino')" class="glass-card rounded-2xl p-4 sm:p-5 cursor-pointer group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-tmblue-300/70 relative">
+                                <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=400&q=80"
+                                     alt="Motores Yamaha Fuera de Borda" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <div class="absolute inset-0 bg-tmblue-400/10"></div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-tmblue-200/70 text-tmblue-700 border border-tmblue-400/50">
+                                        02 • EXCLUSIVO YAMAHA
+                                    </span>
+                                    <span class="text-tmblue-600 group-hover:translate-x-1 transition-transform text-sm font-bold">→</span>
+                                </div>
+                                <h3 class="font-display font-bold text-base text-ink-900 mt-1.5 group-hover:text-tmblue-600 transition-colors">
+                                    Motores Fuera de Borda Yamaha
+                                </h3>
+                                <p class="text-xs text-tmsteel-500 mt-0.5 line-clamp-2">
+                                    Diagnóstico YDIS, mantenimiento 100/300h, overhaul 2T/4T y patas.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 03 -->
+                    <div onclick="filterAndScroll('mecanica-auto')" class="glass-card rounded-2xl p-4 sm:p-5 cursor-pointer group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-tmblue-200 relative">
+                                <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=400&q=80"
+                                     alt="Mecánica Automotriz General" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <div class="absolute inset-0 bg-tmblue-100/20"></div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-tmblue-100 text-ink-800 border border-tmblue-200">
+                                        03 • MULTIMARCA PRO
+                                    </span>
+                                    <span class="text-ink-800 group-hover:translate-x-1 transition-transform text-sm font-bold">→</span>
+                                </div>
+                                <h3 class="font-display font-bold text-base text-ink-900 mt-1.5 group-hover:text-tmglass-600 transition-colors">
+                                    Mecánica Automotriz en General
+                                </h3>
+                                <p class="text-xs text-tmsteel-500 mt-0.5 line-clamp-2">
+                                    Escáner OBD2, sincronización, frenos ABS, suspensión y motores.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. CATÁLOGO EDITORIAL DE SERVICIOS                                    -->
+    <!-- ===================================================================== -->
+    <section id="frentes" class="py-20 sm:py-28 relative border-t border-tmblue-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
+                <div class="max-w-2xl">
+                    <span class="font-mono text-xs font-bold uppercase tracking-[0.22em] text-tmglass-600">
+                        // SOLUCIONES DE ALTO RENDIMIENTO
+                    </span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-ink-900 mt-2 tracking-tight">
+                        Elige el Servicio que tu Unidad Necesita Hoy
+                    </h2>
+                    <p class="text-tmsteel-500 text-sm sm:text-base mt-3 leading-relaxed">
+                        Selecciona una especialidad para cargar automáticamente tu solicitud y recibir atención prioritaria.
+                    </p>
+                </div>
+
+                <!-- Filtros Interactivos -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button type="button" data-filter="all" class="service-filter-btn filter-pill active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+                        Todos (6)
+                    </button>
+                    <button type="button" data-filter="pintura-auto" class="service-filter-btn filter-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+                        01. Pintura Automotriz
+                    </button>
+                    <button type="button" data-filter="yamaha-marino" class="service-filter-btn filter-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+                        02. Yamaha Fuera de Borda
+                    </button>
+                    <button type="button" data-filter="mecanica-auto" class="service-filter-btn filter-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+                        03. Mecánica General
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid de 6 Tarjetas -->
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+                <!-- TARJETA 1 -->
+                <article data-category="pintura-auto" class="service-card glass-card rounded-3xl flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=900&q=80"
+                                 alt="Cabina de Pintura Automotriz UHS"
+                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-cream-50 via-cream-50/25 to-transparent"></div>
+                            <span class="absolute top-4 left-4 font-mono text-[11px] font-bold px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-tmglass-600 border border-tmglass-400/60 shadow-sm">
+                                FRENTE 01 • PINTURA UHS
+                            </span>
+                        </div>
+
+                        <div class="p-7 pt-4">
+                            <h3 class="font-display font-bold text-xl text-ink-900 mb-2.5 group-hover:text-tmglass-600 transition-colors">
+                                Pintura Automotriz de Última Generación
+                            </h3>
+                            <p class="text-tmsteel-500 text-sm leading-relaxed mb-5">
+                                Devuelve el valor y presencia original a tu vehículo con sistemas poliuretano, bicapa y tricapa perlado de igualación computarizada exacta.
+                            </p>
+
+                            <ul class="space-y-2.5 text-xs text-ink-800 border-t border-tmblue-200 pt-4">
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmglass-400"></span>
+                                    <span>Baños de pintura completos y repintado por piezas</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmglass-400"></span>
+                                    <span>Barnices altos sólidos resistentes al sol tropical</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmglass-400"></span>
+                                    <span>Base epóxica anticorrosiva de grado profesional</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="px-7 pb-7">
+                        <button type="button" onclick="selectServiceAndScroll('Frente 01 - Pintura Automotriz de Última Generación', 'Vehículo / Camioneta / SUV')"
+                                class="btn-tm-primary w-full py-3.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                            <span>Cotizar Pintura Automotriz</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- TARJETA 2 -->
+                <article data-category="pintura-auto" class="service-card glass-card rounded-3xl flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=900&q=80"
+                                 alt="Pulitura Espejo y Detailing Automotriz"
+                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-cream-50 via-cream-50/25 to-transparent"></div>
+                            <span class="absolute top-4 left-4 font-mono text-[11px] font-bold px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-tmglass-600 border border-tmglass-400/60 shadow-sm">
+                                FRENTE 01 • ACABADO ESPEJO
+                            </span>
+                        </div>
+
+                        <div class="p-7 pt-4">
+                            <h3 class="font-display font-bold text-xl text-ink-900 mb-2.5 group-hover:text-tmglass-600 transition-colors">
+                                Restauración de Carrocería y Pulitura Espejo
+                            </h3>
+                            <p class="text-tmsteel-500 text-sm leading-relaxed mb-5">
+                                Eliminamos rayones, opacidad y piel de naranja mediante corrección de barniz multietapa, cuadrando líneas de carrocería y rines al detalle.
+                            </p>
+
+                            <ul class="space-y-2.5 text-xs text-ink-800 border-t border-tmblue-200 pt-4">
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmglass-400"></span>
+                                    <span>Pulitura espejo de profundidad óptica</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmglass-400"></span>
+                                    <span>Personalización de rines, calipers y molduras</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmglass-400"></span>
+                                    <span>Protección UV contra salitre y contaminantes</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="px-7 pb-7">
+                        <button type="button" onclick="selectServiceAndScroll('Frente 01 - Restauración de Carrocería y Pulitura Espejo', 'Vehículo / Camioneta / SUV')"
+                                class="btn-tm-primary w-full py-3.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                            <span>Cotizar Pulitura / Restauración</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- TARJETA 3 -->
+                <article data-category="yamaha-marino" class="service-card glass-card rounded-3xl flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80"
+                                 alt="Lancha con Motores Fuera de Borda Yamaha"
+                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-cream-50 via-cream-50/25 to-transparent"></div>
+                            <span class="absolute top-4 left-4 font-mono text-[11px] font-bold px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-tmblue-700 border border-tmblue-300/70 shadow-sm">
+                                FRENTE 02 • EXCLUSIVO YAMAHA
+                            </span>
+                        </div>
+
+                        <div class="p-7 pt-4">
+                            <h3 class="font-display font-bold text-xl text-ink-900 mb-2.5 group-hover:text-tmblue-600 transition-colors">
+                                Diagnóstico YDIS y Mantenimiento Yamaha
+                            </h3>
+                            <p class="text-tmsteel-500 text-sm leading-relaxed mb-5">
+                                Navega hacia Los Roques, Mochima o La Tortuga con total seguridad. Servicio preventivo certificado exclusivo para motores Yamaha 2T y 4T.
+                            </p>
+
+                            <ul class="space-y-2.5 text-xs text-ink-800 border-t border-tmblue-200 pt-4">
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmblue-400"></span>
+                                    <span>Escaneo computarizado oficial Yamaha YDIS</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmblue-400"></span>
+                                    <span>Mantenimiento preventivo de 100h y 300h</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmblue-400"></span>
+                                    <span>Impellers, ánodos, filtros y lubricantes Yamalube</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="px-7 pb-7">
+                        <button type="button" onclick="selectServiceAndScroll('Frente 02 - Diagnóstico YDIS y Mantenimiento Yamaha', 'Embarcación con Motor Yamaha')"
+                                class="btn-tm-primary w-full py-3.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                            <span>Agendar Servicio Yamaha</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- TARJETA 4 -->
+                <article data-category="yamaha-marino" class="service-card glass-card rounded-3xl flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?auto=format&fit=crop&w=900&q=80"
+                                 alt="Potencia Marina Yamaha Offshore"
+                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-cream-50 via-cream-50/25 to-transparent"></div>
+                            <span class="absolute top-4 left-4 font-mono text-[11px] font-bold px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-tmblue-700 border border-tmblue-300/70 shadow-sm">
+                                FRENTE 02 • OVERHAUL & PATAS
+                            </span>
+                        </div>
+
+                        <div class="p-7 pt-4">
+                            <h3 class="font-display font-bold text-xl text-ink-900 mb-2.5 group-hover:text-tmblue-600 transition-colors">
+                                Overhaul 2T/4T, Patas y Power Trim Yamaha
+                            </h3>
+                            <p class="text-tmsteel-500 text-sm leading-relaxed mb-5">
+                                Reconstrucción mayor de bloques Yamaha, transmisión inferior (pata), sistemas hidráulicos Power Trim & Tilt y repintado OEM de tapas.
+                            </p>
+
+                            <ul class="space-y-2.5 text-xs text-ink-800 border-t border-tmblue-200 pt-4">
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmblue-400"></span>
+                                    <span>Especialistas desde Yamaha 40HP hasta 350HP+</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmblue-400"></span>
+                                    <span>Reconstrucción de engranajes, ejes y estoperas</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmblue-400"></span>
+                                    <span>Repuestos genuinos y pruebas de compresión</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="px-7 pb-7">
+                        <button type="button" onclick="selectServiceAndScroll('Frente 02 - Overhaul 2T/4T, Patas y Power Trim Yamaha', 'Embarcación con Motor Yamaha')"
+                                class="btn-tm-primary w-full py-3.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                            <span>Cotizar Overhaul Yamaha</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- TARJETA 5 -->
+                <article data-category="mecanica-auto" class="service-card glass-card rounded-3xl flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=80"
+                                 alt="Diagnóstico Electrónico y Motor Automotriz"
+                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-cream-50 via-cream-50/25 to-transparent"></div>
+                            <span class="absolute top-4 left-4 font-mono text-[11px] font-bold px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-ink-800 border border-tmblue-200 shadow-sm">
+                                FRENTE 03 • DIAGNÓSTICO OBD2
+                            </span>
+                        </div>
+
+                        <div class="p-7 pt-4">
+                            <h3 class="font-display font-bold text-xl text-ink-900 mb-2.5 group-hover:text-tmglass-600 transition-colors">
+                                Diagnóstico OBD2, Sincronización y Motores
+                            </h3>
+                            <p class="text-tmsteel-500 text-sm leading-relaxed mb-5">
+                                Detectamos la raíz exacta de cualquier luz de tablero o pérdida de potencia con escáner automotriz multimarca de última generación.
+                            </p>
+
+                            <ul class="space-y-2.5 text-xs text-ink-800 border-t border-tmblue-200 pt-4">
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmblue-300"></span>
+                                    <span>Escaneo avanzado OBD2 y telemetría en vivo</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmblue-300"></span>
+                                    <span>Sincronización, inyectores y cuerpo de aceleración</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmblue-300"></span>
+                                    <span>Kits de tiempo, empacaduras y reparación de motores</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="px-7 pb-7">
+                        <button type="button" onclick="selectServiceAndScroll('Frente 03 - Diagnóstico OBD2, Sincronización y Motores', 'Vehículo / Camioneta / SUV')"
+                                class="btn-tm-primary w-full py-3.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                            <span>Agendar Escáner / Motor</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- TARJETA 6 -->
+                <article data-category="mecanica-auto" class="service-card glass-card rounded-3xl flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=900&q=80"
+                                 alt="Frenos de Alto Rendimiento y Suspensión"
+                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-cream-50 via-cream-50/25 to-transparent"></div>
+                            <span class="absolute top-4 left-4 font-mono text-[11px] font-bold px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-ink-800 border border-tmblue-200 shadow-sm">
+                                FRENTE 03 • FRENOS & CHASIS
+                            </span>
+                        </div>
+
+                        <div class="p-7 pt-4">
+                            <h3 class="font-display font-bold text-xl text-ink-900 mb-2.5 group-hover:text-tmglass-600 transition-colors">
+                                Frenos ABS, Suspensión y Tren Delantero
+                            </h3>
+                            <p class="text-tmsteel-500 text-sm leading-relaxed mb-5">
+                                Conducción firme, silenciosa y segura. Mantenimiento preventivo y correctivo para vehículos urbanos, SUVs y camionetas 4x4.
+                            </p>
+
+                            <ul class="space-y-2.5 text-xs text-ink-800 border-t border-tmblue-200 pt-4">
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmblue-300"></span>
+                                    <span>Pastillas, discos, rectificación y purga ABS</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmblue-300"></span>
+                                    <span>Amortiguadores, mesetas, rótulas y terminales</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-tmblue-300"></span>
+                                    <span>Cambio de aceite, filtros y sistema de enfriamiento</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="px-7 pb-7">
+                        <button type="button" onclick="selectServiceAndScroll('Frente 03 - Frenos ABS, Suspensión y Tren Delantero', 'Vehículo / Camioneta / SUV')"
+                                class="btn-tm-primary w-full py-3.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                            <span>Cotizar Frenos / Suspensión</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. BANNER DE AUTORIDAD CON FONDO FOTOGRÁFICO PASTEL                   -->
+    <!-- ===================================================================== -->
+    <section id="garantia" class="bg-banner-section py-24 border-y border-tmblue-200">
+        <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=2200&q=80"
+             alt="Taller de precisión TM Marine Motors"
+             class="bg-banner-img opacity-15">
+        <div class="absolute inset-0 bg-gradient-to-b from-cream-50 via-tmblue-100/70 to-cream-50"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="font-mono text-xs font-bold uppercase tracking-[0.22em] text-tmglass-600">
+                    // GARANTÍA DE INGENIERÍA & TRANSPARENCIA
+                </span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-ink-900 mt-2">
+                    4 Razones por las que los Propietarios Exigentes Eligen TM Marine Motors
+                </h2>
+                <p class="text-tmsteel-500 text-sm sm:text-base mt-3">
+                    Cada unidad ingresa con diagnóstico verificable y evidencia fotográfica del proceso.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                <!-- Pilar 1 -->
+                <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <span class="font-mono text-xs text-tmglass-600 font-bold">01 / COLORIMETRÍA OEM</span>
+                        <h3 class="font-display font-bold text-xl text-ink-900 mt-2">Pintura de Última Generación</h3>
+                        <p class="text-xs sm:text-sm text-tmsteel-500 mt-3 leading-relaxed">
+                            Barnices UHS de altos sólidos resistentes al salitre y radiación UV del oriente venezolano, garantizando brillo espejo duradero.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-3 border-t border-tmblue-200 font-mono text-[11px] text-tmglass-600 font-bold">
+                        ACABADO DE EXHIBICIÓN
+                    </div>
+                </div>
+
+                <!-- Pilar 2 -->
+                <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <span class="font-mono text-xs text-tmblue-600 font-bold">02 / ESPECIALIZACIÓN</span>
+                        <h3 class="font-display font-bold text-xl text-ink-900 mt-2">100% Exclusivos en Yamaha</h3>
+                        <p class="text-xs sm:text-sm text-tmsteel-500 mt-3 leading-relaxed">
+                            No experimentamos con otras marcas marinas: dominamos cada tornillo, sensor y calibración de los motores fuera de borda Yamaha.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-3 border-t border-tmblue-200 font-mono text-[11px] text-tmblue-600 font-bold">
+                        SOLO FUERA DE BORDA YAMAHA
+                    </div>
+                </div>
+
+                <!-- Pilar 3 -->
+                <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <span class="font-mono text-xs text-tmblue-500 font-bold">03 / DIAGNÓSTICO REAL</span>
+                        <h3 class="font-display font-bold text-xl text-ink-900 mt-2">Cero Adivinanzas Mecánicas</h3>
+                        <p class="text-xs sm:text-sm text-tmsteel-500 mt-3 leading-relaxed">
+                            Escaneo OBD2 antes de cambiar cualquier repuesto. Presupuestos transparentes y reparaciones definitivas en motor, frenos y chasis.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-3 border-t border-tmblue-200 font-mono text-[11px] text-tmblue-500 font-bold">
+                        PRECISIÓN COMPUTARIZADA
+                    </div>
+                </div>
+
+                <!-- Pilar 4 (Instagram) -->
+                <div class="rounded-3xl p-7 bg-gradient-to-br from-tmblue-300/60 via-tmblue-100/80 to-tmglass-200/70 border border-tmglass-400/70 flex flex-col justify-between shadow-xl shadow-tmblue-500/15">
+                    <div>
+                        <span class="font-mono text-xs text-ink-800 font-bold">04 / EVIDENCIA DIARIA</span>
+                        <h3 class="font-display font-bold text-xl text-ink-900 mt-2">Resultados Reales en @tmmarinemotors</h3>
+                        <p class="text-xs sm:text-sm text-ink-800/75 mt-3 leading-relaxed">
+                            Mira nuestros antes y después en cabina de pintura, armado de motores Yamaha y entregas verificadas en nuestro Instagram oficial.
+                        </p>
+                    </div>
+                    <a href="https://www.instagram.com/tmmarinemotors" target="_blank" rel="noopener noreferrer"
+                       class="mt-6 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white text-ink-900 font-extrabold text-xs hover:bg-tmglass-200 transition-colors shadow-md">
+                        <span>Ver Trabajos en Instagram</span>
+                        <span>↗</span>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. GALERÍA DE IMPACTO VISUAL                                          -->
+    <!-- ===================================================================== -->
+    <section id="galeria" class="py-20 sm:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
+                    <span class="font-mono text-xs font-bold uppercase tracking-[0.22em] text-tmblue-600">
+                        // PORTAFOLIO EN ACCIÓN
+                    </span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink-900 mt-2">
+                        Calidad que se Ve a Simple Vista
+                    </h2>
+                </div>
+                <a href="https://www.instagram.com/tmmarinemotors" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-white hover:bg-tmblue-100 border border-tmblue-200 hover:border-tmglass-400 text-ink-900 text-xs sm:text-sm font-bold transition-all shadow-sm self-start md:self-auto">
+                    <svg class="w-4 h-4 text-tmglass-600 fill-current" viewBox="0 0 24 24">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                    </svg>
+                    <span>Seguir @tmmarinemotors</span>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+                <!-- Galería 01 -->
+                <div class="group relative rounded-3xl overflow-hidden h-96 border border-tmblue-200 bg-white shadow-xl shadow-tmblue-500/10">
+                    <img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1000&q=85"
+                         onerror="this.onerror=null; this.src='https://placehold.co/900x600/EAF6FB/4A92C8?text=Pintura+Automotriz';"
+                         alt="Acabado espejo en pintura automotriz de última generación"
+                         class="w-full h-full object-cover opacity-95 group-hover:scale-110 transition-all duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-cream-50 via-cream-50/25 to-transparent flex flex-col justify-end p-7">
+                        <span class="font-mono text-[11px] font-bold text-tmglass-600">FRENTE 01 • PINTURA UHS</span>
+                        <h3 class="font-display font-bold text-2xl text-ink-900 mt-1">Reacabados Automotrices</h3>
+                        <p class="text-xs sm:text-sm text-ink-800/75 mt-1.5">Colorimetría computarizada, barniz altos sólidos y pulitura espejo.</p>
+                    </div>
+                </div>
+
+                <!-- Galería 02 -->
+                <div class="group relative rounded-3xl overflow-hidden h-96 border border-tmblue-200 bg-white shadow-xl shadow-tmblue-500/10">
+                    <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1000&q=85"
+                         onerror="this.onerror=null; this.src='https://placehold.co/900x600/EAF6FB/4A92C8?text=Yamaha+Marine';"
+                         alt="Embarcación con motores fuera de borda Yamaha"
+                         class="w-full h-full object-cover opacity-95 group-hover:scale-110 transition-all duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-cream-50 via-cream-50/25 to-transparent flex flex-col justify-end p-7">
+                        <span class="font-mono text-[11px] font-bold text-tmblue-600">FRENTE 02 • EXCLUSIVO YAMAHA</span>
+                        <h3 class="font-display font-bold text-2xl text-ink-900 mt-1">Motores Fuera de Borda Yamaha</h3>
+                        <p class="text-xs sm:text-sm text-ink-800/75 mt-1.5">Diagnóstico YDIS, mantenimiento preventivo y overhaul 2T/4T.</p>
+                    </div>
+                </div>
+
+                <!-- Galería 03 -->
+                <div class="group relative rounded-3xl overflow-hidden h-96 border border-tmblue-200 bg-white shadow-xl shadow-tmblue-500/10">
+                    <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1000&q=85"
+                         onerror="this.onerror=null; this.src='https://placehold.co/900x600/EAF6FB/4A92C8?text=Mecanica+Automotriz';"
+                         alt="Mecánica automotriz general y diagnóstico OBD2"
+                         class="w-full h-full object-cover opacity-95 group-hover:scale-110 transition-all duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-cream-50 via-cream-50/25 to-transparent flex flex-col justify-end p-7">
+                        <span class="font-mono text-[11px] font-bold text-tmblue-500">FRENTE 03 • MULTIMARCA</span>
+                        <h3 class="font-display font-bold text-2xl text-ink-900 mt-1">Mecánica Automotriz General</h3>
+                        <p class="text-xs sm:text-sm text-ink-800/75 mt-1.5">Escáner OBD2, frenos ABS, suspensión y reparación de motores.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. COTIZADOR DE ALTA CONVERSIÓN                                        -->
+    <!-- ===================================================================== -->
+    <section id="cotizador" class="bg-banner-section py-20 sm:py-28 border-t border-tmblue-200">
+        <img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=2200&q=80"
+             alt="Recepción técnica TM Marine Motors"
+             class="bg-banner-img opacity-10">
+        <div class="absolute inset-0 bg-gradient-to-b from-cream-50 via-tmglass-100/50 to-cream-50"></div>
+
+        <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="font-mono text-xs font-bold uppercase tracking-[0.22em] text-tmglass-600">
+                    // ATENCIÓN PRIORITARIA EN TALLER
+                </span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-ink-900 mt-2">
+                    Solicita tu Presupuesto y Reserva tu Cupo
+                </h2>
+                <p class="text-tmsteel-500 text-sm sm:text-base mt-3">
+                    Completa los datos en menos de 45 segundos para enviar tu solicitud directo a nuestro equipo por WhatsApp o Instagram.
+                </p>
+            </div>
+
+            <!-- Formulario Centrado -->
+            <div class="glass-card rounded-3xl p-6 sm:p-9">
+                <form id="quote-form" class="space-y-5" novalidate>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="client-name" class="block text-xs font-bold uppercase tracking-wider text-ink-800 mb-2">
+                                Tu Nombre *
+                            </label>
+                            <input type="text" id="client-name" required placeholder="Ej. Carlos Mendoza"
+                                   class="modern-input w-full px-4 py-3.5 rounded-xl text-sm">
+                        </div>
+
+                        <div>
+                            <label for="client-phone" class="block text-xs font-bold uppercase tracking-wider text-ink-800 mb-2">
+                                WhatsApp / Teléfono *
+                            </label>
+                            <input type="tel" id="client-phone" required placeholder="Ej. 0414-1234567"
+                                   class="modern-input w-full px-4 py-3.5 rounded-xl text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="service-type" class="block text-xs font-bold uppercase tracking-wider text-ink-800 mb-2">
+                            Frente Operativo y Servicio *
+                        </label>
+                        <select id="service-type" required class="modern-input w-full px-4 py-3.5 rounded-xl text-sm">
+                            <optgroup label="Frente 01: Acabados y Pintura Automotriz">
+                                <option value="Frente 01 - Pintura Automotriz de Última Generación">Pintura Automotriz de Última Generación (UHS / Bicapa / Tricapa)</option>
+                                <option value="Frente 01 - Restauración de Carrocería y Pulitura Espejo">Restauración de Carrocería y Pulitura Acabado Espejo</option>
+                            </optgroup>
+                            <optgroup label="Frente 02: Exclusivo Fuera de Borda Yamaha">
+                                <option value="Frente 02 - Diagnóstico YDIS y Mantenimiento Yamaha">Yamaha Fuera de Borda - Diagnóstico YDIS y Mantenimiento</option>
+                                <option value="Frente 02 - Overhaul 2T/4T, Patas y Power Trim Yamaha">Yamaha Fuera de Borda - Overhaul 2T/4T, Pata y Power Trim</option>
+                            </optgroup>
+                            <optgroup label="Frente 03: Mecánica Automotriz en General">
+                                <option value="Frente 03 - Diagnóstico OBD2, Sincronización y Motores">Mecánica Automotriz - Diagnóstico OBD2, Motor y Sincronización</option>
+                                <option value="Frente 03 - Frenos ABS, Suspensión y Tren Delantero">Mecánica Automotriz - Frenos ABS, Suspensión y Tren Delantero</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <div>
+                            <label for="unit-type" class="block text-xs font-bold uppercase tracking-wider text-ink-800 mb-2">
+                                Tipo de Unidad *
+                            </label>
+                            <select id="unit-type" class="modern-input w-full px-4 py-3.5 rounded-xl text-sm">
+                                <option value="Vehículo / Camioneta / SUV">Vehículo / Camioneta / SUV</option>
+                                <option value="Embarcación con Motor Yamaha">Embarcación con Motor Yamaha</option>
+                                <option value="Motor Yamaha Fuera de Borda">Motor Yamaha (En Taller)</option>
+                                <option value="Vehículo Deportivo / Colección">Vehículo Deportivo / Colección</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="brand-line" class="block text-xs font-bold uppercase tracking-wider text-ink-800 mb-2">
+                                Marca / Línea
+                            </label>
+                            <select id="brand-line" class="modern-input w-full px-4 py-3.5 rounded-xl text-sm">
+                                <option value="Pintura Automotriz Última Gen.">Pintura Última Generación</option>
+                                <option value="Yamaha Marine (Exclusivo)">Yamaha Marine (Exclusivo)</option>
+                                <option value="Toyota / Lexus">Toyota / Lexus</option>
+                                <option value="Ford / Chevrolet / Jeep">Ford / Chevrolet / Jeep</option>
+                                <option value="Hyundai / Kia / Mitsubishi">Hyundai / Kia / Mitsubishi</option>
+                                <option value="Otra Marca Automotriz">Otra Marca Automotriz</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="model-spec" class="block text-xs font-bold uppercase tracking-wider text-ink-800 mb-2">
+                                Modelo / Año / HP *
+                            </label>
+                            <input type="text" id="model-spec" required placeholder="Ej. 4Runner 2022 / Yamaha F200"
+                                   class="modern-input w-full px-4 py-3.5 rounded-xl text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="location-zone" class="block text-xs font-bold uppercase tracking-wider text-ink-800 mb-2">
+                            Ubicación / Marina
+                        </label>
+                        <input type="text" id="location-zone" placeholder="Ej. Lechería, Barcelona, Puerto La Cruz, El Morro..."
+                               class="modern-input w-full px-4 py-3.5 rounded-xl text-sm">
+                    </div>
+
+                    <div>
+                        <label for="issue-desc" class="block text-xs font-bold uppercase tracking-wider text-ink-800 mb-2">
+                            ¿Qué trabajo deseas realizar? *
+                        </label>
+                        <textarea id="issue-desc" rows="4" required placeholder="Cuéntanos si buscas pintura completa, pulitura espejo, servicio de 100h Yamaha o diagnóstico mecánico..."
+                                  class="modern-input w-full px-4 py-3.5 rounded-xl text-sm"></textarea>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="button" id="direct-wa-btn"
+                                class="btn-tm-primary w-full py-4 px-6 rounded-2xl text-white font-extrabold text-sm flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                            </svg>
+                            <span>Enviar por WhatsApp</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. FOOTER CORPORATIVO PASTEL                                          -->
+    <!-- ===================================================================== -->
+    <footer class="bg-white border-t border-tmblue-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="bg-white rounded-full px-2.5 py-1 border-2 border-ink-900 shadow-md shadow-tmblue-500/15 shrink-0">
+                            <svg class="w-12 h-8" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M54 58V26L92 14L114 34C116 36 114 40 111 40H74L68 48H90C93 48 93 53 90 53H64L59 60L178 24C185 22 190 29 186 36L164 74L42 74V62L54 58Z" fill="#05070B"/>
+                                <text x="131" y="61" fill="#FFFFFF" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="22">TM</text>
+                                <path d="M40 66L62 49H110L138 66H172C178 66 182 70 182 76V92H38V73C38 69 39 67 40 66Z" fill="#05070B"/>
+                                <path d="M44 68L64 53H108L134 68H170C174 68 177 71 177 75V88H43V72C43 70 43.5 69 44 68Z" fill="#4A92C8"/>
+                                <path d="M67 56H89V66H56L67 56Z" fill="#86D6DF"/>
+                                <path d="M93 56H107L125 66H93V56Z" fill="#86D6DF"/>
+                                <circle cx="66" cy="92" r="15" fill="#05070B"/>
+                                <circle cx="66" cy="92" r="8.5" fill="#8FA8B8"/>
+                                <circle cx="152" cy="92" r="15" fill="#05070B"/>
+                                <circle cx="152" cy="92" r="8.5" fill="#8FA8B8"/>
+                                <text x="110" y="123" text-anchor="middle" fill="#05070B" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700" font-size="15.5">Marine Motors</text>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="font-display font-bold text-base text-ink-900 block leading-none">TM MARINE MOTORS</span>
+                            <span class="font-mono text-[10px] tracking-[0.2em] text-tmglass-600 uppercase mt-1 block">ANZOÁTEGUI • VZLA</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-tmsteel-500 leading-relaxed">
+                        Acabados y pintura automotriz de última generación, especialistas exclusivos en motores fuera de borda Yamaha y mecánica automotriz en general.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-ink-900 mb-4">3 Frentes de Servicio</h4>
+                    <ul class="space-y-2 text-xs text-tmsteel-500">
+                        <li><a href="#frentes" onclick="filterAndScroll('pintura-auto')" class="hover:text-tmglass-600 transition-colors">01. Acabados y Pintura Automotriz</a></li>
+                        <li><a href="#frentes" onclick="filterAndScroll('yamaha-marino')" class="hover:text-tmblue-600 transition-colors">02. Fuera de Borda Yamaha (Exclusivo)</a></li>
+                        <li><a href="#frentes" onclick="filterAndScroll('mecanica-auto')" class="hover:text-tmblue-500 transition-colors">03. Mecánica Automotriz en General</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-ink-900 mb-4">Horario de Taller</h4>
+                    <ul class="space-y-2 text-xs text-tmsteel-500">
+                        <li class="flex justify-between gap-3"><span>Lun – Vie:</span><span class="text-ink-800">8:00 AM – 5:30 PM</span></li>
+                        <li class="flex justify-between gap-3"><span>Sábados:</span><span class="text-ink-800">8:30 AM – 2:00 PM</span></li>
+                        <li class="flex justify-between gap-3"><span>Recepción:</span><span class="text-tmglass-600">Lechería / Barcelona</span></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-ink-900 mb-4">Canales Oficiales</h4>
+                    <a href="https://www.instagram.com/tmmarinemotors" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white hover:bg-tmblue-100 border border-tmblue-200 hover:border-tmglass-400 text-ink-900 text-xs font-bold transition-all shadow-sm">
+                        <svg class="w-4 h-4 text-tmglass-600 fill-current" viewBox="0 0 24 24">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                        <span>@tmmarinemotors</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="border-t border-tmblue-200 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-tmsteel-500">
+                <p>&copy; <span id="current-year"></span> TM Marine Motors. Todos los derechos reservados.</p>
+                <p class="font-mono text-[11px]">PAINT • YAMAHA MARINE • AUTOMOTIVE</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT (filtros + envío directo a WhatsApp)                       -->
+    <!-- ===================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                navbar.classList.toggle('scrolled', window.scrollY > 30);
+            });
+
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const iconOpen = document.getElementById('menu-icon-open');
+            const iconClose = document.getElementById('menu-icon-close');
+
+            mobileBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+                iconOpen.classList.toggle('hidden');
+                iconClose.classList.toggle('hidden');
+            });
+
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                    iconOpen.classList.remove('hidden');
+                    iconClose.classList.add('hidden');
+                });
+            });
+
+            const filterBtns = document.querySelectorAll('.service-filter-btn');
+            const serviceCards = document.querySelectorAll('.service-card');
+
+            window.applyServiceFilter = function(filterValue) {
+                filterBtns.forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-filter') === filterValue);
+                });
+
+                serviceCards.forEach(card => {
+                    const cat = card.getAttribute('data-category');
+                    card.classList.remove('card-animate');
+                    if (filterValue === 'all' || cat === filterValue) {
+                        card.classList.remove('hidden');
+                        void card.offsetWidth;
+                        card.classList.add('card-animate');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            };
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    applyServiceFilter(btn.getAttribute('data-filter'));
+                });
+            });
+
+            const inputs = {
+                name: document.getElementById('client-name'),
+                phone: document.getElementById('client-phone'),
+                service: document.getElementById('service-type'),
+                unit: document.getElementById('unit-type'),
+                brand: document.getElementById('brand-line'),
+                spec: document.getElementById('model-spec'),
+                location: document.getElementById('location-zone'),
+                desc: document.getElementById('issue-desc')
+            };
+
+            function buildFormattedMessage() {
+                const name = inputs.name.value.trim() || 'Cliente';
+                const phone = inputs.phone.value.trim() || 'No indicado';
+                const service = inputs.service.value;
+                const unit = inputs.unit.value;
+                const brand = inputs.brand.value;
+                const spec = inputs.spec.value.trim() || 'No especificado';
+                const location = inputs.location.value.trim() || 'Anzoátegui';
+                const desc = inputs.desc.value.trim() || 'Requiero asesoría técnica.';
+
+                return `🔧 *SOLICITUD DE COTIZACIÓN - TM MARINE MOTORS*\n\n` +
+                       `👤 *Cliente:* ${name}\n` +
+                       `📱 *Teléfono:* ${phone}\n` +
+                       `🛠️ *Frente / Servicio:* ${service}\n` +
+                       `🚘 *Unidad:* ${unit}\n` +
+                       `⚙️ *Marca / Modelo:* ${brand} (${spec})\n` +
+                       `📍 *Ubicación:* ${location}\n` +
+                       `📝 *Detalle:* ${desc}`;
+            }
+
+            document.getElementById('direct-wa-btn').addEventListener('click', () => {
+                const message = encodeURIComponent(buildFormattedMessage());
+                window.open(`https://wa.me/?text=${message}`, '_blank', 'noopener,noreferrer');
+            });
+        });
+
+        function filterAndScroll(category) {
+            if (typeof window.applyServiceFilter === 'function') {
+                window.applyServiceFilter(category);
+            }
+            const section = document.getElementById('frentes');
+            if (section) section.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function selectServiceAndScroll(serviceName, unitType) {
+            const serviceSelect = document.getElementById('service-type');
+            const unitSelect = document.getElementById('unit-type');
+            const brandSelect = document.getElementById('brand-line');
+
+            if (serviceSelect) {
+                serviceSelect.value = serviceName;
+                serviceSelect.dispatchEvent(new Event('change'));
+            }
+            if (unitSelect && unitType) {
+                unitSelect.value = unitType;
+                unitSelect.dispatchEvent(new Event('change'));
+            }
+            if (brandSelect) {
+                if (serviceName.includes('Yamaha')) {
+                    brandSelect.value = 'Yamaha Marine (Exclusivo)';
+                } else if (serviceName.includes('Frente 01')) {
+                    brandSelect.value = 'Pintura Automotriz Última Gen.';
+                } else {
+                    brandSelect.value = 'Toyota / Lexus';
+                }
+                brandSelect.dispatchEvent(new Event('change'));
+            }
+
+            const target = document.getElementById('cotizador');
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
